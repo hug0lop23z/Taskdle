@@ -55,6 +55,111 @@
       overflow-x: hidden;
     }
 
+    .app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      background: #52796f;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+
+    .app-splash.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .app-splash-logo {
+      width: clamp(120px, 32vw, 210px);
+      height: auto;
+      overflow: visible;
+    }
+
+    .splash-bar,
+    .splash-check circle {
+      fill: #fff;
+    }
+
+    .splash-bar-one {
+      fill-opacity: .5;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: splash-bar-rise .42s cubic-bezier(.2, .75, .3, 1) .14s both;
+    }
+
+    .splash-bar-two {
+      fill-opacity: .78;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: splash-bar-rise .42s cubic-bezier(.2, .75, .3, 1) .36s both;
+    }
+
+    .splash-bar-three {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: splash-bar-rise .42s cubic-bezier(.2, .75, .3, 1) .58s both;
+    }
+
+    .splash-check {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: splash-check-bounce .72s cubic-bezier(.2, .8, .25, 1) 1.05s both;
+    }
+
+    .splash-check circle {
+      fill: #fff;
+    }
+
+    .splash-check path {
+      fill: none;
+      stroke: #52796f;
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes splash-bar-rise {
+      from {
+        transform: scaleY(0);
+      }
+
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes splash-check-bounce {
+      0% {
+        opacity: 0;
+        transform: translateY(-72px) scale(.65);
+      }
+
+      58% {
+        opacity: 1;
+        transform: translateY(9px) scale(1.08);
+      }
+
+      78% {
+        transform: translateY(-5px) scale(.97);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-bar,
+      .splash-check {
+        animation: none;
+      }
+    }
+
     html.theme-switching,
     html.theme-switching *,
     html.theme-switching *::before,

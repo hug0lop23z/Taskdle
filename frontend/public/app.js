@@ -1,3 +1,12 @@
+    const appSplash = document.getElementById('app-splash');
+    if (appSplash) {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(() => {
+        appSplash.classList.add('is-leaving');
+        window.setTimeout(() => appSplash.remove(), 450);
+      }, reducedMotion ? 450 : 2200);
+    }
+
     function icon(name, className = '') {
       return `<svg class="icon ${className}" aria-hidden="true" focusable="false"><use href="#icon-${name}"></use></svg>`;
     }
