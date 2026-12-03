@@ -1643,7 +1643,22 @@
       const dateKey = isoDate(date.getFullYear(), date.getMonth(), date.getDate());
       const timeline = document.createElement('div');
       timeline.className = 'cal-day-timeline';
+      timeline.dataset.date = dateKey;
       const entries = taskMap[dateKey] || [];
+      const plannedBlocks = entries
+        .filter(entry => entry.kind === 'planned')
+        .map(entry => {
+          const start = calendarEntryStart(entry);
+          const end = parseDeadline(entry.task.finProgramado);
+          if (!start || !end) return null;
+          const startMinute = start.getHours() * 60 + start.getMinutes();
+          const endMinute = deadlineDateKey(end) === dateKey
+            ? end.getHours() * 60 + end.getMinutes()
+            : 24 * 60;
+          return endMinute > startMinute ? { entry, startMinute, endMinute } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute);
 
       for (let hour = 0; hour < 24; hour++) {
         const hourText = `${String(hour).padStart(2, '0')}:00`;
@@ -1661,7 +1676,6 @@
             openModalForDate(dateKey, hourText, true);
           }
         });
-        enableCalendarDrop(row);
 
         const label = document.createElement('div');
         label.className = 'cal-hour-label';
@@ -1670,32 +1684,87 @@
 
         const taskContainer = document.createElement('div');
         taskContainer.className = 'cal-hour-tasks';
-        entries.filter(entry => calendarEntryStart(entry)?.getHours() === hour)
+        entries.filter(entry => entry.kind === 'deadline' && calendarEntryStart(entry)?.getHours() === hour)
           .forEach(entry => taskContainer.appendChild(createCalendarPill(entry)));
         row.appendChild(taskContainer);
         timeline.appendChild(row);
       }
 
+      const eventLayer = document.createElement('div');
+      eventLayer.className = 'cal-day-events';
+      const clusters = [];
+      plannedBlocks.forEach(block => {
+        let cluster = clusters[clusters.length - 1];
+        if (!cluster || block.startMinute >= cluster.endMinute) {
+          cluster = { blocks: [], endMinute: block.endMinute };
+          clusters.push(cluster);
+        }
+        cluster.blocks.push(block);
+        cluster.endMinute = Math.max(cluster.endMinute, block.endMinute);
+      });
+
+      clusters.forEach(cluster => {
+        const laneEnds = [];
+        cluster.blocks.forEach(block => {
+          let lane = laneEnds.findIndex(endMinute => endMinute <= block.startMinute);
+          if (lane === -1) lane = laneEnds.length;
+          laneEnds[lane] = block.endMinute;
+          block.lane = lane;
+        });
+        const laneCount = laneEnds.length;
+        cluster.blocks.forEach(block => {
+          const pill = createCalendarPill(block.entry);
+          pill.classList.add('cal-timeline-event');
+          pill.style.top = `${block.startMinute / (24 * 60) * 100}%`;
+          pill.style.height = `${(block.endMinute - block.startMinute) / (24 * 60) * 100}%`;
+          pill.style.left = `calc(${block.lane / laneCount * 100}% + 3px)`;
+          pill.style.width = `calc(${100 / laneCount}% - 6px)`;
+          eventLayer.appendChild(pill);
+        });
+      });
+      timeline.appendChild(eventLayer);
+      enableCalendarDrop(timeline);
       grid.appendChild(timeline);
     }
 
+    function calendarDropHour(target, clientY) {
+      if (!target.classList.contains('cal-day-timeline')) return target.dataset.hour;
+      const firstRow = target.querySelector('.cal-hour-row');
+      if (!firstRow) return undefined;
+      const hourHeight = firstRow.getBoundingClientRect().height;
+      if (!hourHeight) return undefined;
+      const timelineTop = target.getBoundingClientRect().top + target.clientTop;
+      return String(Math.min(23, Math.max(0, Math.floor((clientY - timelineTop) / hourHeight))));
+    }
+
     function enableCalendarDrop(target) {
+      const clearDragHighlight = () => {
+        target.classList.remove('drag-over');
+        target.querySelectorAll('.cal-hour-row.drag-over').forEach(row => row.classList.remove('drag-over'));
+      };
+      const getDropTarget = clientY => {
+        if (!target.classList.contains('cal-day-timeline')) return target;
+        const hour = calendarDropHour(target, clientY);
+        return target.querySelector(`.cal-hour-row:nth-child(${Number(hour) + 1})`) || target;
+      };
       target.addEventListener('dragover', event => {
         if (draggedTaskId === null) return;
         event.preventDefault();
-        target.classList.add('drag-over');
+        clearDragHighlight();
+        getDropTarget(event.clientY).classList.add('drag-over');
       });
       target.addEventListener('dragleave', event => {
-        if (!target.contains(event.relatedTarget)) target.classList.remove('drag-over');
+        if (!target.contains(event.relatedTarget)) clearDragHighlight();
       });
       target.addEventListener('drop', event => {
         event.preventDefault();
-        target.classList.remove('drag-over');
+        clearDragHighlight();
         const taskId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId;
+        const dropTarget = getDropTarget(event.clientY);
         moveTaskDeadline(
           taskId,
           target.dataset.date,
-          target.dataset.hour,
+          dropTarget.dataset.hour,
           !target.classList.contains('upcoming-day') && draggedTaskMoveKind === 'planned'
         );
       });
@@ -1731,7 +1800,7 @@
         const updateDropTarget = () => {
           const target = lastPointer
             ? document.elementFromPoint(lastPointer.x, lastPointer.y)
-              ?.closest('.cal-cell, .cal-hour-row, .upcoming-day')
+              ?.closest('.cal-cell, .cal-hour-row, .cal-day-timeline, .upcoming-day')
             : null;
           if (target === dropTarget) return;
           clearDropTarget();
@@ -1762,7 +1831,7 @@
           document.removeEventListener('pointercancel', cancel);
           if (isDragging) {
             const target = document.elementFromPoint(upEvent.clientX, upEvent.clientY)
-              ?.closest('.cal-cell, .cal-hour-row, .upcoming-day');
+                ?.closest('.cal-cell, .cal-hour-row, .cal-day-timeline, .upcoming-day');
             clearDropTarget();
             pill.classList.remove('dragging');
             if (dayScroller) dayScroller.classList.remove('task-dragging');
@@ -1772,7 +1841,7 @@
               moveTaskDeadline(
                 task.id,
                 target.dataset.date,
-                target.dataset.hour,
+                calendarDropHour(target, upEvent.clientY),
                 !target.classList.contains('upcoming-day') && moveKind === 'planned'
               );
             }
