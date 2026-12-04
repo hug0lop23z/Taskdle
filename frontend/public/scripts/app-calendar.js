@@ -276,6 +276,37 @@
 
         const taskContainer = document.createElement('div');
         taskContainer.className = 'cal-hour-tasks';
+        const hourDeadlines = deadlineEntries.filter(entry =>
+          calendarEntryStart(entry).getHours() === hour
+        );
+        if (hourDeadlines.length) {
+          row.classList.add('has-deadlines');
+          const firstDeadlineTime = calendarEntryStart(hourDeadlines[0]);
+          const markerPosition = `min(max(calc(${firstDeadlineTime.getMinutes() / 60 * 100}% - .75rem), 2px), calc(100% - 1.75rem))`;
+          const hasMore = hourDeadlines.length > 1;
+          const pill = createCalendarPill(hourDeadlines[0]);
+          pill.classList.add('cal-deadline-overlay');
+          pill.style.top = markerPosition;
+          pill.style.left = 'auto';
+          pill.style.right = hasMore ? '2.1rem' : '.35rem';
+          pill.style.width = hasMore
+            ? 'calc(min(72%, 24rem) - 2rem)'
+            : 'min(72%, 24rem)';
+          taskContainer.appendChild(pill);
+
+          if (hasMore) {
+            const more = document.createElement('button');
+            more.className = 'cal-more-count cal-hour-more-count';
+            more.type = 'button';
+            more.textContent = `+${hourDeadlines.length - 1}`;
+            more.title = `Mostrar ${hourDeadlines.length - 1} tareas más`;
+            more.setAttribute('aria-label', `Mostrar ${hourDeadlines.length - 1} tareas más`);
+            more.setAttribute('aria-expanded', 'false');
+            more.style.top = markerPosition;
+            enableMoreTasksPopover(more, hourDeadlines.slice(1));
+            taskContainer.appendChild(more);
+          }
+        }
         row.appendChild(taskContainer);
         timeline.appendChild(row);
       }
@@ -329,57 +360,8 @@
         });
       });
       timeline.appendChild(eventLayer);
-      const timelineDetails = document.createElement('details');
-      timelineDetails.className = 'cal-day-timeline-details';
-      timelineDetails.open = !window.matchMedia('(max-width: 640px)').matches;
-      const timelineSummary = document.createElement('summary');
-      timelineSummary.textContent = 'Ver cuadrícula por horas';
-      timelineDetails.append(timelineSummary, timeline);
-      if (!plannedBlocks.length && deadlineEntries.length) {
-        timelineDetails.classList.add('empty-deadline-day');
-      }
       enableCalendarDrop(timeline);
-      grid.appendChild(timelineDetails);
-
-      const agenda = document.createElement('section');
-      agenda.className = 'cal-day-agenda';
-      const agendaHeading = document.createElement('h4');
-      agendaHeading.textContent = `Bloques planificados (${plannedBlocks.length})`;
-      agenda.appendChild(agendaHeading);
-      if (plannedBlocks.length) {
-        const agendaList = document.createElement('div');
-        agendaList.className = 'cal-day-agenda-list';
-        plannedBlocks.forEach(block => {
-          const item = createCalendarPill(block.entry);
-          item.classList.add('cal-day-agenda-item');
-          agendaList.appendChild(item);
-        });
-        agenda.appendChild(agendaList);
-      } else {
-        const emptyAgenda = document.createElement('p');
-        emptyAgenda.className = 'cal-day-agenda-empty';
-        emptyAgenda.textContent = 'No hay bloques planificados para este día.';
-        agenda.appendChild(emptyAgenda);
-      }
-      grid.appendChild(agenda);
-
-      if (deadlineEntries.length) {
-        const unplanned = document.createElement('details');
-        unplanned.className = 'cal-day-unplanned';
-        unplanned.open = !window.matchMedia('(max-width: 640px)').matches || !plannedBlocks.length;
-        const summary = document.createElement('summary');
-        summary.textContent = `Vencimientos y tareas sin horario (${deadlineEntries.length})`;
-        unplanned.appendChild(summary);
-        const unplannedList = document.createElement('div');
-        unplannedList.className = 'cal-day-unplanned-list';
-        deadlineEntries.forEach(entry => {
-          const item = createCalendarPill(entry);
-          item.classList.add('cal-day-unplanned-item');
-          unplannedList.appendChild(item);
-        });
-        unplanned.appendChild(unplannedList);
-        grid.appendChild(unplanned);
-      }
+      grid.appendChild(timeline);
     }
 
     function calendarDropHour(target, clientY) {

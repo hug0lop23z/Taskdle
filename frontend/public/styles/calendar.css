@@ -174,92 +174,6 @@
       background: var(--surface);
     }
 
-    .cal-day-timeline-details {
-      min-width: 0;
-    }
-
-    .cal-day-timeline-details > summary {
-      display: none;
-    }
-
-    .cal-day-timeline-details.empty-deadline-day {
-      display: none;
-    }
-
-    .cal-day-agenda {
-      display: none;
-      min-width: 0;
-    }
-
-    .cal-day-agenda h4 {
-      margin: 0;
-      color: var(--muted);
-      font-size: .88rem;
-    }
-
-    .cal-day-agenda-list,
-    .cal-day-unplanned-list {
-      display: grid;
-      gap: .45rem;
-    }
-
-    .cal-day-agenda-item {
-      width: 100%;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: .25rem;
-      padding: .65rem .75rem;
-      border-left: 3px solid currentColor;
-      white-space: normal;
-    }
-
-    .cal-day-agenda-item .cal-pill-title {
-      display: block;
-      flex: 0 1 auto;
-      width: 100%;
-      overflow-wrap: anywhere;
-    }
-
-    .cal-day-agenda-item .cal-pill-time {
-      font-size: .72rem;
-    }
-
-    .cal-day-agenda-empty {
-      margin: 0;
-      color: var(--muted);
-      font-size: .85rem;
-    }
-
-    .cal-day-unplanned {
-      min-width: 0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-    }
-
-    .cal-day-unplanned > summary {
-      padding: .8rem 1rem;
-      color: var(--text);
-      font-size: .88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .cal-day-unplanned[open] > summary {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .cal-day-unplanned-list {
-      padding: .75rem;
-    }
-
-    .cal-day-unplanned-item {
-      width: 100%;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      white-space: normal;
-    }
-
     .cal-hour-row {
       display: grid;
       grid-template-columns: var(--cal-hour-label-width) minmax(0, 1fr);
@@ -287,6 +201,15 @@
       box-shadow: 0 0 0 2px var(--primary);
     }
 
+    .cal-hour-row.has-deadlines {
+      position: relative;
+      z-index: 3;
+    }
+
+    .cal-hour-row.has-deadlines:hover {
+      background: transparent;
+    }
+
     .cal-hour-label {
       display: flex;
       justify-content: center;
@@ -296,20 +219,6 @@
       font-weight: 600;
       text-align: center;
       border-right: 1px solid var(--border);
-    }
-
-    .cal-hour-label.has-hidden-deadlines {
-      flex-direction: column;
-      align-items: center;
-      gap: .15rem;
-    }
-
-    .cal-hour-conflict-count {
-      align-self: auto;
-      padding: 0;
-      font-size: .58rem;
-      line-height: 1;
-      white-space: nowrap;
     }
 
     .cal-hour-tasks {
@@ -425,6 +334,18 @@
       overflow: hidden;
     }
 
+    .cal-hour-tasks .cal-pill.cal-deadline-overlay {
+      left: auto;
+      max-width: min(72%, 24rem);
+      min-height: 1.5rem;
+      border: 1px solid currentColor;
+      border-left-width: 3px;
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, .2);
+      z-index: 1;
+    }
+
     .cal-hour-tasks .cal-pill-title {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -434,6 +355,16 @@
     .cal-hour-more-count {
       position: absolute;
       right: .35rem;
+      z-index: 2;
+      padding: .25rem .35rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
+    }
+
+    .cal-hour-tasks .cal-hour-more-count {
+      font-size: .62rem;
     }
 
     .cal-cell.other-month {
