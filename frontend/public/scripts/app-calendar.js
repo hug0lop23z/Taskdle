@@ -202,20 +202,26 @@
       cell.appendChild(numEl);
 
       const compactMonth = calendarMode === 'month';
-      const visibleEntries = compactMonth ? entries.slice(0, 1) : entries;
+      const compactWeek = calendarMode === 'week';
+      const visibleEntryLimit = compactMonth
+        ? 1
+        : compactWeek
+          ? (window.matchMedia('(max-width: 640px)').matches ? 1 : 2)
+          : entries.length;
+      const visibleEntries = entries.slice(0, visibleEntryLimit);
       visibleEntries.forEach(entry => {
         cell.appendChild(createCalendarPill(entry));
       });
 
-      if (compactMonth && entries.length > 1) {
+      if (entries.length > visibleEntryLimit) {
         const more = document.createElement('button');
         more.className = 'cal-more-count';
         more.type = 'button';
-        more.textContent = `+${entries.length - 1}`;
-        more.title = `Mostrar ${entries.length - 1} tareas más`;
-        more.setAttribute('aria-label', `Mostrar ${entries.length - 1} tareas más`);
+        more.textContent = `+${entries.length - visibleEntryLimit}`;
+        more.title = `Mostrar ${entries.length - visibleEntryLimit} tareas más`;
+        more.setAttribute('aria-label', `Mostrar ${entries.length - visibleEntryLimit} tareas más`);
         more.setAttribute('aria-expanded', 'false');
-        enableMoreTasksPopover(more, entries.slice(1));
+        enableMoreTasksPopover(more, entries.slice(visibleEntryLimit));
         cell.appendChild(more);
       }
 
@@ -267,8 +273,30 @@
 
         const taskContainer = document.createElement('div');
         taskContainer.className = 'cal-hour-tasks';
-        entries.filter(entry => entry.kind === 'deadline' && calendarEntryStart(entry)?.getHours() === hour)
-          .forEach(entry => taskContainer.appendChild(createCalendarPill(entry)));
+        const deadlineEntries = entries
+          .filter(entry => entry.kind === 'deadline' && calendarEntryStart(entry)?.getHours() === hour)
+          .sort((a, b) => calendarEntryStart(a) - calendarEntryStart(b));
+        const markerPosition = deadlineEntries.length
+          ? `min(calc(${calendarEntryStart(deadlineEntries[0]).getMinutes() / 60 * 100}% + 2px), calc(100% - 1.5rem))`
+          : '';
+        if (deadlineEntries.length) {
+          const pill = createCalendarPill(deadlineEntries[0]);
+          pill.style.top = markerPosition;
+          pill.style.right = deadlineEntries.length > 1 ? '2rem' : '.35rem';
+          taskContainer.appendChild(pill);
+        }
+        if (deadlineEntries.length > 1) {
+          const more = document.createElement('button');
+          more.className = 'cal-more-count cal-hour-more-count';
+          more.type = 'button';
+          more.textContent = `+${deadlineEntries.length - 1}`;
+          more.title = `Mostrar ${deadlineEntries.length - 1} tareas más`;
+          more.setAttribute('aria-label', `Mostrar ${deadlineEntries.length - 1} tareas más`);
+          more.setAttribute('aria-expanded', 'false');
+          more.style.top = markerPosition;
+          enableMoreTasksPopover(more, deadlineEntries.slice(1));
+          taskContainer.appendChild(more);
+        }
         row.appendChild(taskContainer);
         timeline.appendChild(row);
       }
@@ -296,12 +324,28 @@
         });
         const laneCount = laneEnds.length;
         cluster.blocks.forEach(block => {
+          block.laneSpan = 1;
+          while (block.lane + block.laneSpan < laneCount) {
+            const nextLane = block.lane + block.laneSpan;
+            const laneIsOccupied = cluster.blocks.some(other =>
+              other.lane === nextLane
+              && other.startMinute < block.endMinute
+              && other.endMinute > block.startMinute
+            );
+            if (laneIsOccupied) break;
+            block.laneSpan++;
+          }
+        });
+        cluster.blocks.forEach(block => {
           const pill = createCalendarPill(block.entry);
           pill.classList.add('cal-timeline-event');
+          if (block.endMinute - block.startMinute < 45) {
+            pill.classList.add('cal-timeline-event-compact');
+          }
           pill.style.top = `${block.startMinute / (24 * 60) * 100}%`;
           pill.style.height = `${(block.endMinute - block.startMinute) / (24 * 60) * 100}%`;
           pill.style.left = `calc(${block.lane / laneCount * 100}% + 3px)`;
-          pill.style.width = `calc(${100 / laneCount}% - 6px)`;
+          pill.style.width = `calc(${block.laneSpan * 100 / laneCount}% - 6px)`;
           eventLayer.appendChild(pill);
         });
       });
