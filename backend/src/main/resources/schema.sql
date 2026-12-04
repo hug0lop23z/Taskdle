@@ -69,3 +69,25 @@ CREATE INDEX IF NOT EXISTS idx_grupo_miembros_usuario
 
 CREATE INDEX IF NOT EXISTS idx_grupos_propietario
     ON grupos(propietario);
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id BIGSERIAL PRIMARY KEY,
+    usuario VARCHAR(50) NOT NULL REFERENCES usuarios(nombre) ON DELETE CASCADE,
+    endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_usuario
+    ON push_subscriptions(usuario);
+
+CREATE TABLE IF NOT EXISTS push_reminder_deliveries (
+    subscription_id BIGINT NOT NULL REFERENCES push_subscriptions(id) ON DELETE CASCADE,
+    tarea_id INT NOT NULL REFERENCES tareas(id) ON DELETE CASCADE,
+    tipo VARCHAR(16) NOT NULL CHECK (tipo IN ('planned', 'deadline')),
+    programado_en TIMESTAMPTZ NOT NULL,
+    enviado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (subscription_id, tarea_id, tipo, programado_en)
+);

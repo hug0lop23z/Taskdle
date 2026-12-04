@@ -48,10 +48,18 @@
    ```
    DATABASE_URL = postgresql://postgres:[PASSWORD]@db.[REF].supabase.co:5432/postgres
    ```
-5. Haz clic en **Create Web Service**
-6. Copia la URL que te da Render (ej: `https://taskdle-backend.onrender.com`)
+5. Genera un par de claves VAPID con `npx web-push generate-vapid-keys` y configura en Render:
+   ```
+   VAPID_PUBLIC_KEY = [clave pública generada]
+   VAPID_PRIVATE_KEY = [clave privada generada]
+   VAPID_SUBJECT = mailto:tu-correo@ejemplo.com
+   ```
+   No publiques la clave privada y conserva el mismo par de claves para que los dispositivos sigan suscritos.
+6. Haz clic en **Create Web Service**
+7. Copia la URL que te da Render (ej: `https://taskdle-backend.onrender.com`)
 
 > **Nota**: El plan gratuito de Render "duerme" tras 15 min de inactividad. El primer request puede tardar ~30s.
+> Para que los recordatorios programados lleguen puntualmente, el backend debe permanecer activo; un servicio que duerme no puede ejecutar el comprobador cada 30 segundos.
 
 ---
 

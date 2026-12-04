@@ -4,12 +4,14 @@ import com.sun.net.httpserver.*;
 import com.taskdle.db.Database;
 import com.taskdle.model.*;
 import com.taskdle.service.GestorUsuarios;
+import com.taskdle.service.PushNotificationService;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -19,6 +21,7 @@ import java.util.regex.*;
 public class ServidorWeb {
 
     static GestorUsuarios gestor;
+    static PushNotificationService notificaciones;
     static final int PUERTO;
     static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -29,6 +32,7 @@ public class ServidorWeb {
 
     public static void iniciar() throws Exception {
         gestor = new GestorUsuarios();
+        notificaciones = new PushNotificationService(gestor);
 
         HttpServer server = HttpServer.create(new InetSocketAddress(PUERTO), 0);
         server.createContext("/api/login",     ServidorWeb::handleLogin);
@@ -36,12 +40,91 @@ public class ServidorWeb {
         server.createContext("/api/tareas",    ServidorWeb::handleTareas);
         server.createContext("/api/db-status", ServidorWeb::handleDbStatus);
         server.createContext("/api/grupos",    ServidorWeb::handleGrupos);
+        server.createContext("/api/notificaciones", ServidorWeb::handleNotificaciones);
         server.createContext("/health",        ex -> respond(ex, 200, "text/plain", "OK"));
         server.setExecutor(null);
         server.start();
 
         System.out.println("  ✅ Servidor iniciado en puerto " + PUERTO);
         System.out.println("  ℹ  Presiona Ctrl+C para detener.");
+    }
+
+    static void handleNotificaciones(HttpExchange ex) throws IOException {
+        corsHeaders(ex);
+        if (preflight(ex)) return;
+
+        String path = ex.getRequestURI().getPath();
+        String method = ex.getRequestMethod();
+        String query = ex.getRequestURI().getQuery();
+
+        if ("GET".equals(method) && "/api/notificaciones/config".equals(path)) {
+            String publicKey = notificaciones.getPublicKey();
+            respond(ex, 200, "application/json", "{\"enabled\":" + notificaciones.isEnabled()
+                + ",\"publicKey\":" + (publicKey == null ? "null" : "\"" + esc(publicKey) + "\"") + "}");
+            return;
+        }
+
+        if ("GET".equals(method) && "/api/notificaciones/estado".equals(path)) {
+            String usuario = queryParam(query, "usuario");
+            String endpoint = queryParam(query, "endpoint");
+            if (usuario == null || endpoint == null || gestor.getUsuario(usuario) == null
+                    || !PushNotificationService.esEndpointPushPermitido(endpoint)) {
+                respond(ex, 400, "application/json", "{\"ok\":false,\"mensaje\":\"Usuario o dispositivo inválido\"}");
+                return;
+            }
+            try {
+                respond(ex, 200, "application/json", "{\"enabled\":" + notificaciones.isEnabled()
+                    + ",\"subscribed\":" + notificaciones.existeSuscripcion(usuario, endpoint) + "}");
+            } catch (SQLException e) {
+                System.err.println("[ServidorWeb] No se pudo consultar la suscripción push: " + e.getMessage());
+                respond(ex, 503, "application/json", "{\"ok\":false,\"mensaje\":\"No se pudo consultar el dispositivo\"}");
+            }
+            return;
+        }
+
+        if ("/api/notificaciones/suscripciones".equals(path)
+                && ("POST".equals(method) || "DELETE".equals(method))) {
+            String body = readBody(ex);
+            String usuario = extractJson(body, "usuario");
+            String endpoint = extractJson(body, "endpoint");
+            if (usuario == null || endpoint == null || gestor.getUsuario(usuario) == null
+                    || !PushNotificationService.esEndpointPushPermitido(endpoint)) {
+                respond(ex, 400, "application/json", "{\"ok\":false,\"mensaje\":\"Usuario o dispositivo inválido\"}");
+                return;
+            }
+
+            if ("DELETE".equals(method)) {
+                try {
+                    notificaciones.eliminarSuscripcion(usuario, endpoint);
+                    respond(ex, 200, "application/json", "{\"ok\":true}");
+                } catch (SQLException e) {
+                    System.err.println("[ServidorWeb] No se pudo eliminar la suscripción push: " + e.getMessage());
+                    respond(ex, 503, "application/json", "{\"ok\":false,\"mensaje\":\"No se pudo desactivar este dispositivo\"}");
+                }
+                return;
+            }
+
+            String p256dh = extractJson(body, "p256dh");
+            String auth = extractJson(body, "auth");
+            if (!notificaciones.isEnabled()) {
+                respond(ex, 503, "application/json", "{\"ok\":false,\"mensaje\":\"Las notificaciones push no están configuradas en el servidor\"}");
+                return;
+            }
+            try {
+                if (!notificaciones.guardarSuscripcion(usuario, endpoint, p256dh, auth)) {
+                    respond(ex, 400, "application/json", "{\"ok\":false,\"mensaje\":\"La suscripción push no es válida\"}");
+                    return;
+                }
+            } catch (SQLException e) {
+                System.err.println("[ServidorWeb] No se pudo guardar la suscripción push: " + e.getMessage());
+                respond(ex, 503, "application/json", "{\"ok\":false,\"mensaje\":\"No se pudo guardar el dispositivo\"}");
+                return;
+            }
+            respond(ex, 200, "application/json", "{\"ok\":true}");
+            return;
+        }
+
+        respond(ex, 404, "application/json", "{\"error\":\"ruta desconocida\"}");
     }
 
     // ─── Estado de la Base de Datos ──────────────────────────────────────────

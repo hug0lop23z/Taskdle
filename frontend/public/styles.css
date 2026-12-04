@@ -633,6 +633,11 @@
       background: var(--surface2);
     }
 
+    .user-menu-item:disabled {
+      cursor: not-allowed;
+      opacity: .65;
+    }
+
     .user-menu-item .icon {
       width: 17px;
       height: 17px;

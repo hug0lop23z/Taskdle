@@ -54,6 +54,8 @@ Taskdle adapta los controles al espacio disponible: las secciones de resumen, fi
 
 El Service Worker permite cargar la aplicación y consultar tareas guardadas cuando no hay conexión. Si se realizan cambios sin conexión, el frontend los encola e intenta sincronizarlos al reconectar.
 
+Desde el menú de usuario puedes activar notificaciones push en cada dispositivo. Taskdle avisa al inicio de un bloque planificado y al llegar la fecha límite, siempre que la tarea no esté completada. En iPhone, instala primero la PWA desde Safari con **Añadir a pantalla de inicio** y acepta el permiso de notificaciones. El backend debe permanecer activo para enviar recordatorios puntuales.
+
 <p align="center">
   <img src="docs/images/taskdle-movil.png" alt="Panel de Taskdle adaptado a una pantalla móvil" width="312">
 </p>
@@ -121,6 +123,17 @@ Si quieres usar PostgreSQL, configura `DATABASE_URL` antes de iniciar el backend
 $env:DATABASE_URL = "postgresql://USUARIO:CONTRASENA@HOST:5432/BASE_DE_DATOS"
 ```
 
+Para habilitar push, genera un par de claves VAPID y configura estas variables en el backend:
+
+```powershell
+npx web-push generate-vapid-keys
+$env:VAPID_PUBLIC_KEY = "CLAVE_PUBLICA"
+$env:VAPID_PRIVATE_KEY = "CLAVE_PRIVADA"
+$env:VAPID_SUBJECT = "mailto:tu-correo@ejemplo.com"
+```
+
+En Render, configura las mismas variables en **Environment**. No compartas ni publiques la clave privada. Las claves deben mantenerse estables mientras existan suscripciones; cambiarlas obliga a los dispositivos a volver a activar las notificaciones. Si las claves no están configuradas, la opción de la app informa que el servicio no está disponible.
+
 En una base de datos nueva, crea las tablas con [`backend/src/main/resources/schema.sql`](backend/src/main/resources/schema.sql). Si no configuras `DATABASE_URL`, las tareas se almacenan solo en memoria y se pierden al detener el backend.
 
 Inicia el servidor:
@@ -168,6 +181,12 @@ CREATE INDEX IF NOT EXISTS idx_grupos_propietario
 ```
 
 Las bases de datos nuevas ya crean estas tablas mediante [`backend/src/main/resources/schema.sql`](backend/src/main/resources/schema.sql).
+
+### Notificaciones push
+
+Las tablas `push_subscriptions` y `push_reminder_deliveries` se crean automáticamente al iniciar el backend mediante `schema.sql`. Las suscripciones se guardan por usuario y dispositivo; el registro de entregas evita repetir un recordatorio. El backend envía avisos cada 30 segundos y limpia suscripciones que el proveedor marque como caducadas.
+
+La API expone `GET /api/notificaciones/config`, `GET /api/notificaciones/estado?usuario=...&endpoint=...` y `POST`/`DELETE /api/notificaciones/suscripciones`. La configuración VAPID se sirve únicamente con la clave pública; la privada permanece en el backend.
 
 ### Añadir tareas recurrentes
 
