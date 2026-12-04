@@ -249,6 +249,18 @@
         .filter(Boolean)
         .sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute);
 
+      const createDeadlineMoreButton = (tasks, className) => {
+        const more = document.createElement('button');
+        more.className = `cal-more-count ${className}`;
+        more.type = 'button';
+        more.textContent = `+${tasks.length}`;
+        more.title = `Mostrar ${tasks.length} tareas más`;
+        more.setAttribute('aria-label', `Mostrar ${tasks.length} tareas más`);
+        more.setAttribute('aria-expanded', 'false');
+        enableMoreTasksPopover(more, tasks);
+        return more;
+      };
+
       for (let hour = 0; hour < 24; hour++) {
         const hourText = `${String(hour).padStart(2, '0')}:00`;
         const row = document.createElement('div');
@@ -276,26 +288,38 @@
         const deadlineEntries = entries
           .filter(entry => entry.kind === 'deadline' && calendarEntryStart(entry)?.getHours() === hour)
           .sort((a, b) => calendarEntryStart(a) - calendarEntryStart(b));
-        const markerPosition = deadlineEntries.length
-          ? `min(calc(${calendarEntryStart(deadlineEntries[0]).getMinutes() / 60 * 100}% + 2px), calc(100% - 1.5rem))`
+        const visibleDeadlineEntries = [];
+        const overlappingDeadlineEntries = [];
+        deadlineEntries.forEach(entry => {
+          const time = calendarEntryStart(entry);
+          const minute = time.getHours() * 60 + time.getMinutes();
+          const overlapsPlannedBlock = plannedBlocks.some(block =>
+            minute >= block.startMinute && minute < block.endMinute
+          );
+          (overlapsPlannedBlock ? overlappingDeadlineEntries : visibleDeadlineEntries).push(entry);
+        });
+        const overflowDeadlineEntries = [
+          ...visibleDeadlineEntries.slice(1),
+          ...overlappingDeadlineEntries
+        ];
+        const markerPosition = visibleDeadlineEntries.length
+          ? `min(calc(${calendarEntryStart(visibleDeadlineEntries[0]).getMinutes() / 60 * 100}% + 2px), calc(100% - 1.5rem))`
           : '';
-        if (deadlineEntries.length) {
-          const pill = createCalendarPill(deadlineEntries[0]);
+        if (visibleDeadlineEntries.length) {
+          const pill = createCalendarPill(visibleDeadlineEntries[0]);
           pill.style.top = markerPosition;
-          pill.style.right = deadlineEntries.length > 1 ? '2rem' : '.35rem';
+          pill.style.right = overflowDeadlineEntries.length ? '2rem' : '.35rem';
           taskContainer.appendChild(pill);
         }
-        if (deadlineEntries.length > 1) {
-          const more = document.createElement('button');
-          more.className = 'cal-more-count cal-hour-more-count';
-          more.type = 'button';
-          more.textContent = `+${deadlineEntries.length - 1}`;
-          more.title = `Mostrar ${deadlineEntries.length - 1} tareas más`;
-          more.setAttribute('aria-label', `Mostrar ${deadlineEntries.length - 1} tareas más`);
-          more.setAttribute('aria-expanded', 'false');
-          more.style.top = markerPosition;
-          enableMoreTasksPopover(more, deadlineEntries.slice(1));
-          taskContainer.appendChild(more);
+        if (overflowDeadlineEntries.length) {
+          if (visibleDeadlineEntries.length) {
+            const more = createDeadlineMoreButton(overflowDeadlineEntries, 'cal-hour-more-count');
+            more.style.top = markerPosition;
+            taskContainer.appendChild(more);
+          } else {
+            label.classList.add('has-hidden-deadlines');
+            label.appendChild(createDeadlineMoreButton(overflowDeadlineEntries, 'cal-hour-conflict-count'));
+          }
         }
         row.appendChild(taskContainer);
         timeline.appendChild(row);
