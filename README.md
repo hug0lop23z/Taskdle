@@ -84,7 +84,7 @@ flowchart LR
   class Local local
 ```
 
-1. **La interfaz** se sirve como contenido estático. No necesita un proceso de compilación del frontend.
+1. **La interfaz** se sirve como contenido estático. No necesita un proceso de compilación del frontend. El JavaScript y el CSS están organizados por áreas en `frontend/public/scripts/` y `frontend/public/styles/`; el orden de carga en `index.html` conserva las dependencias entre scripts.
 2. **El navegador** llama a la API REST para iniciar sesión, cargar tareas y enviar cambios. En desarrollo local, la API apunta a `http://localhost:8080`; en despliegue, la URL se resuelve según el host y la configuración de la aplicación.
 3. **El backend Java** procesa las operaciones de usuarios, tareas, subtareas, fechas límite, repeticiones y tareas compartidas.
 4. **La persistencia** se realiza en PostgreSQL cuando está configurada la variable `DATABASE_URL`. Sin ella, el backend funciona con almacenamiento en memoria, que se pierde al detener el proceso.

@@ -13,7 +13,13 @@
   <meta name="theme-color" content="#f4f6f3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/auth.css">
+  <link rel="stylesheet" href="./styles/dashboard.css">
+  <link rel="stylesheet" href="./styles/tasks.css">
+  <link rel="stylesheet" href="./styles/modal.css">
+  <link rel="stylesheet" href="./styles/calendar.css">
+  <link rel="stylesheet" href="./styles/components.css">
   <script src="./theme.js"></script>
 </head>
 
@@ -406,7 +412,14 @@
   <!-- ── Toast container ───────────────────────────────────────── -->
   <div class="toast-container" id="toast-container"></div>
 
-  <script src="./app.js"></script>
+  <script src="./scripts/app-core.js"></script>
+  <script src="./scripts/app-state.js"></script>
+  <script src="./scripts/app-sync.js"></script>
+  <script src="./scripts/app-views.js"></script>
+  <script src="./scripts/app-actions.js"></script>
+  <script src="./scripts/app-modal.js"></script>
+  <script src="./scripts/app-calendar.js"></script>
+  <script src="./scripts/app-extras.js"></script>
 </body>
 
 </html>

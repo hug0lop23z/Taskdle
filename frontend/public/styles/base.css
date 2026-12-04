@@ -1,0 +1,183 @@
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f3;
+      --surface: #ffffff;
+      --surface2: #f1f4f1;
+      --surface3: #e3e9e4;
+      --primary: #52796f;
+      --primary-h: #3f6258;
+      --on-primary: #ffffff;
+      --cyan: #5f8490;
+      --success: #54806c;
+      --warning: #a77a3b;
+      --danger: #b76b67;
+      --text: #26332e;
+      --muted: #73817a;
+      --border: rgba(55, 75, 65, 0.12);
+      --glass: rgba(82, 121, 111, 0.045);
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(43, 61, 52, 0.09);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #202a27;
+      --surface: #283430;
+      --surface2: #313e39;
+      --surface3: #40504a;
+      --primary: #92b4a7;
+      --primary-h: #aec8bd;
+      --on-primary: #20302a;
+      --cyan: #91b6bf;
+      --success: #91b8a0;
+      --warning: #d0ae79;
+      --danger: #d99a91;
+      --text: #e4ebe6;
+      --muted: #a1b0a8;
+      --border: rgba(225, 238, 229, 0.12);
+      --glass: rgba(225, 238, 229, 0.045);
+      --shadow: 0 12px 32px rgba(8, 15, 11, 0.22);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      background: #52796f;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+
+    .app-splash.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .app-splash-logo {
+      width: clamp(120px, 32vw, 210px);
+      height: auto;
+      overflow: visible;
+    }
+
+    .splash-bar,
+    .splash-check circle {
+      fill: #fff;
+    }
+
+    .splash-bar-one {
+      fill-opacity: .5;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: splash-bar-rise .42s cubic-bezier(.2, .75, .3, 1) .14s both;
+    }
+
+    .splash-bar-two {
+      fill-opacity: .78;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: splash-bar-rise .42s cubic-bezier(.2, .75, .3, 1) .36s both;
+    }
+
+    .splash-bar-three {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: splash-bar-rise .42s cubic-bezier(.2, .75, .3, 1) .58s both;
+    }
+
+    .splash-check {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: splash-check-bounce .72s cubic-bezier(.2, .8, .25, 1) 1.05s both;
+    }
+
+    .splash-check circle {
+      fill: #fff;
+    }
+
+    .splash-check path {
+      fill: none;
+      stroke: #52796f;
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes splash-bar-rise {
+      from {
+        transform: scaleY(0);
+      }
+
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes splash-check-bounce {
+      0% {
+        opacity: 0;
+        transform: translateY(-72px) scale(.65);
+      }
+
+      58% {
+        opacity: 1;
+        transform: translateY(9px) scale(1.08);
+      }
+
+      78% {
+        transform: translateY(-5px) scale(.97);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-bar,
+      .splash-check {
+        animation: none;
+      }
+    }
+
+    html.theme-switching,
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+      transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease !important;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--surface3);
+      border-radius: 99px;
+    }
+

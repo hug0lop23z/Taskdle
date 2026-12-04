@@ -1,0 +1,792 @@
+    /* Popover */
+    .cal-popover {
+      position: fixed;
+      z-index: 500;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: .9rem 1.1rem;
+      min-width: 200px;
+      width: max-content;
+      max-width: min(270px, calc(100vw - 24px));
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      animation: fadeUp .2s ease;
+      pointer-events: none;
+    }
+
+    .cal-popover.cal-more-popover {
+      pointer-events: auto;
+    }
+
+    .cal-popover strong {
+      display: block;
+      font-size: .88rem;
+      color: var(--text);
+      margin-bottom: .35rem;
+      overflow-wrap: anywhere;
+    }
+
+    .cal-popover span {
+      font-size: .75rem;
+      color: var(--muted);
+      display: block;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .cal-more-list {
+      display: grid;
+      gap: .35rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cal-more-item {
+      padding: .35rem .45rem;
+      border-left: 3px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      cursor: grab;
+      user-select: none;
+    }
+
+    .cal-more-item:hover {
+      background: var(--surface3);
+    }
+
+    .cal-more-item:active {
+      cursor: grabbing;
+    }
+
+    .cal-more-item.dragging {
+      opacity: .4;
+    }
+
+    .cal-more-item.alta {
+      border-left-color: var(--danger);
+    }
+
+    .cal-more-item.media {
+      border-left-color: var(--warning);
+    }
+
+    .cal-more-item.baja {
+      border-left-color: var(--success);
+    }
+
+    .cal-popover .cal-more-task-title {
+      color: var(--text);
+      font-size: .78rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .cal-popover .cal-more-task-meta {
+      font-size: .68rem;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      align-items: center;
+    }
+
+    .toast {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .7rem 1.2rem;
+      font-size: .88rem;
+      box-shadow: var(--shadow);
+      animation: fadeUp .3s ease;
+      max-width: calc(100vw - 2rem);
+      white-space: normal;
+      text-align: center;
+    }
+
+    .toast.success {
+      border-color: rgba(84, 128, 108, .35);
+      color: var(--success);
+    }
+
+    .toast.error {
+      border-color: rgba(183, 107, 103, .35);
+      color: var(--danger);
+    }
+
+    /* Ruleta */
+    #ruleta-view {
+      display: none;
+      padding: 1.5rem 1.8rem;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      animation: fadeUp .3s ease;
+    }
+    #ruleta-view.visible {
+      display: flex;
+    }
+    .ruleta-container {
+      text-align: center;
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 400px;
+    }
+    .btn-ruleta {
+      font-size: 1.2rem;
+      padding: .8rem 1.8rem;
+      border-radius: 99px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(55, 91, 77, 0.18);
+      transition: all .2s;
+    }
+    .btn-ruleta:hover {
+      transform: scale(1.05);
+      box-shadow: 0 7px 18px rgba(55, 91, 77, 0.22);
+    }
+    .btn-ruleta:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .ruleta-result {
+      margin-top: 2rem;
+      min-height: 150px;
+      text-align: left;
+    }
+
+    .icon {
+      width: 1em;
+      height: 1em;
+      flex: 0 0 auto;
+      display: inline-block;
+      vertical-align: -0.15em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    button .icon {
+      width: 1.05em;
+      height: 1.05em;
+    }
+
+    :focus-visible {
+      outline: 3px solid rgba(82, 121, 111, 0.35);
+      outline-offset: 2px;
+    }
+
+    #auth-page {
+      background:
+        radial-gradient(ellipse 75% 55% at 15% 10%, rgba(137, 166, 145, 0.16), transparent 62%),
+        radial-gradient(ellipse 60% 45% at 85% 90%, rgba(135, 165, 173, 0.12), transparent 58%),
+        var(--bg);
+    }
+
+    .auth-card {
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      background: var(--surface);
+      box-shadow: 0 3px 14px rgba(43, 61, 52, 0.035);
+    }
+
+    .auth-theme-btn:hover,
+    .btn-secondary:hover {
+      border-color: var(--primary);
+    }
+
+    .auth-theme-btn:hover {
+      box-shadow: 0 4px 12px rgba(55, 91, 77, 0.12);
+    }
+
+    .auth-logo .logo-icon {
+      filter: drop-shadow(0 3px 8px rgba(55, 91, 77, 0.18));
+    }
+
+    .tab-btn.active {
+      box-shadow: none;
+    }
+
+    .form-group input:focus {
+      box-shadow: 0 0 0 3px rgba(82, 121, 111, 0.16);
+    }
+
+    .err-msg {
+      background: rgba(183, 107, 103, 0.1);
+      border-color: rgba(183, 107, 103, 0.28);
+      color: var(--danger);
+    }
+
+    .btn-bulk-delete {
+      background: rgba(183, 107, 103, 0.08);
+    }
+
+    .btn-bulk-delete:hover {
+      box-shadow: none;
+    }
+
+    .task-card.vencida-card {
+      border-color: rgba(183, 107, 103, 0.3);
+    }
+
+    .btn-delete:hover {
+      background: rgba(183, 107, 103, 0.1);
+    }
+
+    .toast.success {
+      border-color: rgba(84, 128, 108, 0.35);
+      color: var(--success);
+    }
+
+    .toast.error {
+      border-color: rgba(183, 107, 103, 0.35);
+      color: var(--danger);
+    }
+
+    .spinner {
+      border-color: var(--surface3);
+      border-top-color: var(--primary);
+    }
+
+    .filter-btn.active,
+    .view-btn.active,
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+      box-shadow: none;
+    }
+
+    .btn-primary,
+    .btn-primary-modal,
+    .fab {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 5px 14px rgba(55, 91, 77, 0.18);
+    }
+
+    .btn-primary:hover,
+    .btn-primary-modal:hover,
+    .fab:hover {
+      background: var(--primary-h);
+      box-shadow: 0 7px 18px rgba(55, 91, 77, 0.22);
+    }
+
+    .btn-ruleta {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 5px 14px rgba(55, 91, 77, 0.18);
+    }
+
+    .btn-ruleta:hover {
+      background: var(--primary-h);
+      box-shadow: 0 7px 18px rgba(55, 91, 77, 0.22);
+    }
+
+    .task-card {
+      box-shadow: 0 3px 12px rgba(43, 61, 52, 0.035);
+    }
+
+    .task-card:hover {
+      box-shadow: 0 10px 24px rgba(43, 61, 52, 0.09);
+    }
+
+    .task-card.alta::before {
+      background: var(--danger);
+      opacity: .72;
+    }
+
+    .task-card.media::before {
+      background: var(--warning);
+      opacity: .72;
+    }
+
+    .task-card.baja::before {
+      background: var(--success);
+      opacity: .68;
+    }
+
+    .badge-alta,
+    .cal-pill.alta {
+      background: rgba(183, 107, 103, 0.13);
+      color: var(--danger);
+    }
+
+    .badge-media,
+    .cal-pill.media {
+      background: rgba(167, 122, 59, 0.14);
+      color: var(--warning);
+    }
+
+    .badge-baja,
+    .cal-pill.baja {
+      background: rgba(84, 128, 108, 0.13);
+      color: var(--success);
+    }
+
+    .cal-cell.today {
+      background: rgba(82, 121, 111, 0.08);
+      box-shadow: 0 0 0 1px rgba(82, 121, 111, 0.2) inset;
+    }
+
+    .cal-cell.has-tasks {
+      border-color: rgba(82, 121, 111, 0.28);
+    }
+
+    .btn-logout,
+    .btn-delete,
+    .cal-arrow,
+    .auth-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+    }
+
+    .view-btn,
+    .filter-btn,
+    .btn-secondary,
+    .btn-logout,
+    .btn-delete,
+    .cal-arrow,
+    .auth-theme-btn {
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+    }
+
+    .task-details-summary {
+      list-style: none;
+    }
+
+    .task-details-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .task-details-summary {
+      display: none;
+    }
+    .task-details {
+      min-width: 0;
+    }
+
+    .task-details-summary {
+      align-items: center;
+      gap: .45rem;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .task-details-count {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 500;
+    }
+
+    .task-details-chevron,
+    .disclosure-chevron {
+      transition: transform .18s ease;
+    }
+
+    .task-details[open] .task-details-chevron,
+    .empty-state .empty-icon {
+      width: 2.4rem;
+      height: 2.4rem;
+      color: var(--primary);
+      opacity: .65;
+    }
+
+    @media (min-width: 641px) and (max-width: 900px) {
+      .upcoming-section {
+        padding: .65rem 1rem;
+      }
+
+      .upcoming-days {
+        display: flex;
+        gap: .5rem;
+        overflow-x: auto;
+        padding-bottom: .3rem;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+      }
+
+      .upcoming-day {
+        flex: 0 0 min(24vw, 190px);
+        scroll-snap-align: start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: .8rem 1rem;
+        gap: .35rem;
+      }
+
+      header > div:last-child {
+        gap: .35rem;
+      }
+
+      .header-left {
+        gap: .45rem;
+      }
+
+      .header-view-summary {
+        min-height: 38px;
+        gap: .35rem;
+        padding: .4rem .55rem;
+        font-size: .82rem;
+      }
+
+      .user-badge {
+        padding: .35rem .5rem;
+        gap: .35rem;
+      }
+
+      .user-menu-dropdown {
+        right: 0;
+      }
+
+      .user-badge .name {
+        max-width: 72px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .btn-logout {
+        margin-left: 0;
+        padding: .45rem .6rem;
+      }
+
+      .upcoming-section {
+        padding: .55rem 1rem .6rem;
+      }
+
+      .upcoming-days {
+        display: flex;
+        gap: .45rem;
+        overflow-x: auto;
+        padding-bottom: .3rem;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+      }
+
+      .upcoming-day {
+        flex: 0 0 min(58vw, 210px);
+        scroll-snap-align: start;
+      }
+
+      .dashboard-controls {
+        padding: .6rem 1rem .2rem;
+      }
+
+      .task-details-summary {
+        display: flex;
+        padding-top: .5rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .task-details-content {
+        padding-top: .15rem;
+      }
+
+      .main-content,
+      #calendar-view {
+        padding: 1rem;
+      }
+
+      .task-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cal-cell {
+        height: 58px;
+        min-height: 0;
+        padding: .35rem;
+      }
+
+      .cal-grid,
+      .cal-weekdays {
+        gap: .2rem;
+      }
+
+      .cal-grid-month {
+        grid-auto-rows: 58px;
+      }
+
+      .cal-grid-month .cal-cell {
+        height: 58px;
+      }
+
+      .cal-pill {
+        flex-wrap: nowrap;
+        overflow: hidden;
+        padding: .15rem .25rem;
+        font-size: .6rem;
+        white-space: nowrap;
+      }
+
+      .cal-grid-month .cal-pill-time {
+        display: none;
+      }
+
+      .cal-more-count {
+        font-size: .58rem;
+      }
+
+      .cal-grid-week {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .cal-grid-week .cal-cell {
+        min-height: 4.5rem;
+      }
+
+      .cal-hour-row {
+        grid-template-columns: var(--cal-hour-label-width) minmax(0, 1fr);
+      }
+
+      .cal-day-timeline {
+        --cal-hour-height: 56px;
+        --cal-hour-label-width: 52px;
+      }
+
+      .cal-hour-label {
+        padding-inline: .2rem;
+      }
+
+      .modal {
+        padding: 1.25rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .user-badge .name {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      html {
+        font-size: 15px;
+      }
+
+      .form-group input,
+      .modal-form select,
+      .modal-form textarea {
+        font-size: 16px !important;
+      }
+
+      .modal-overlay {
+        align-items: flex-start;
+        overflow-y: auto;
+      }
+
+      .modal {
+        max-height: calc(100vh - 2rem);
+        margin: 1rem auto;
+        overflow-y: auto;
+      }
+
+      .modal-form .form-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+
+      #modal-overlay .modal-form .form-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: .65rem;
+      }
+
+      #modal-overlay #planning-extra-item .form-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .65rem;
+      }
+
+      #modal-overlay.open {
+        align-items: flex-end;
+        justify-content: center;
+        overflow: hidden;
+        padding: 0;
+      }
+
+      #modal-overlay .modal {
+        width: 100%;
+        max-width: none;
+        max-height: 92vh;
+        max-height: 92dvh;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-bottom: 0;
+        border-radius: 24px 24px 0 0;
+        animation: taskSheetIn .3s cubic-bezier(.2, .8, .25, 1);
+      }
+
+      @keyframes taskSheetIn {
+        from {
+          transform: translateY(100%);
+        }
+
+        to {
+          transform: translateY(0);
+        }
+      }
+
+      #modal-overlay .sheet-handle-area {
+        display: flex;
+        min-height: 30px;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        padding: .35rem 0 0;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      #modal-overlay .sheet-handle-area span {
+        width: 36px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--muted);
+        opacity: .42;
+      }
+
+      #modal-overlay .modal-header {
+        padding: .45rem 1.2rem .8rem;
+      }
+
+      #modal-overlay .modal-mark {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+        border-radius: 13px;
+      }
+
+      #modal-overlay .modal-header h3 {
+        font-size: 1.2rem;
+      }
+
+      #modal-overlay .modal-subtitle {
+        font-size: .78rem;
+      }
+
+      #modal-overlay .modal-form {
+        padding: .1rem 1.2rem .75rem;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #modal-overlay .task-title-group input {
+        padding: .8rem .9rem;
+      }
+
+      #modal-overlay .modal-footer {
+        padding: .75rem 1.2rem calc(.75rem + env(safe-area-inset-bottom));
+      }
+
+      #modal-overlay .task-extra-item summary {
+        gap: .65rem;
+        padding: .65rem;
+      }
+
+      #modal-overlay .task-extra-content {
+        padding: .75rem;
+      }
+
+      #modal-overlay .err-msg {
+        margin-top: .4rem;
+      }
+
+      .cal-nav {
+        gap: .5rem;
+      }
+
+      .cal-nav h3 {
+        min-width: 0;
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 360px) {
+      #modal-overlay .extra-copy small {
+        display: none;
+      }
+    }
+
+    @media (max-height: 700px) {
+      #modal-overlay .modal-header {
+        padding-top: .9rem;
+        padding-bottom: .45rem;
+      }
+
+      #modal-overlay .modal-form {
+        padding-top: 0;
+        padding-bottom: .4rem;
+      }
+
+      #modal-overlay .modal-form .form-group {
+        margin-bottom: .65rem;
+      }
+
+      #modal-overlay .task-options-heading {
+        margin: 0 0 .4rem;
+      }
+
+      #modal-overlay .task-extra-list {
+        gap: .4rem;
+      }
+
+      #modal-overlay .task-extra-item summary {
+        padding: .52rem .7rem;
+      }
+
+      #modal-overlay .extra-icon {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+      }
+
+      #modal-overlay .modal-footer {
+        padding-top: .65rem;
+        padding-bottom: .8rem;
+      }
+    }

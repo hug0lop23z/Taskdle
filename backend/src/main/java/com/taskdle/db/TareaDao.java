@@ -8,7 +8,9 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class TareaDao {
 
@@ -16,8 +18,8 @@ public class TareaDao {
 
     public List<Tarea> listarPorUsuario(String usuario) {
         List<Tarea> lista = new ArrayList<>();
-        try (Connection c = Database.getConnection();
-             PreparedStatement ps = c.prepareStatement(
+        try (Connection c = Database.getConnection()) {
+            try (PreparedStatement ps = c.prepareStatement(
                  "SELECT DISTINCT t.id, t.dueno, t.tipo, t.titulo, t.descripcion, t.prioridad, t.estado, t.fecha_creacion, t.fecha_limite, t.inicio_planificado, t.fin_planificado, " +
                  "t.recurrencia_id, t.indice_recurrencia, tr.frecuencia, tr.activa AS recurrencia_activa " +
                  "FROM tareas t " +
@@ -25,20 +27,52 @@ public class TareaDao {
                  "LEFT JOIN tareas_recurrentes tr ON t.recurrencia_id = tr.id " +
                  "WHERE t.dueno = ? OR tc.usuario = ? " +
                  "ORDER BY t.id")) {
-            ps.setString(1, usuario);
-            ps.setString(2, usuario);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                Tarea t = mapTarea(rs);
-                if (t != null) {
-                    t.getSubtareas().addAll(listarSubtareas(t.getId(), c));
-                    lista.add(t);
+                ps.setString(1, usuario);
+                ps.setString(2, usuario);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        Tarea t = mapTarea(rs);
+                        if (t != null) lista.add(t);
+                    }
                 }
             }
+
+            cargarSubtareas(lista, c);
         } catch (SQLException e) {
             System.err.println("[TareaDao] listarPorUsuario: " + e.getMessage());
         }
         return lista;
+    }
+
+    private void cargarSubtareas(List<Tarea> tareas, Connection c) throws SQLException {
+        if (tareas.isEmpty()) return;
+
+        String placeholders = String.join(",", java.util.Collections.nCopies(tareas.size(), "?"));
+        String sql = "SELECT tarea_id, id, titulo, completada, orden FROM subtareas " +
+            "WHERE tarea_id IN (" + placeholders + ") ORDER BY tarea_id, orden";
+        Map<Integer, List<Subtarea>> subtareasPorTarea = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < tareas.size(); i++) {
+                ps.setInt(i + 1, tareas.get(i).getId());
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int tareaId = rs.getInt("tarea_id");
+                    subtareasPorTarea.computeIfAbsent(tareaId, ignored -> new ArrayList<>()).add(
+                        new Subtarea(
+                            rs.getInt("id"),
+                            rs.getString("titulo"),
+                            rs.getBoolean("completada"),
+                            rs.getInt("orden")
+                        )
+                    );
+                }
+            }
+        }
+
+        for (Tarea tarea : tareas) {
+            tarea.getSubtareas().addAll(subtareasPorTarea.getOrDefault(tarea.getId(), List.of()));
+        }
     }
 
     public Tarea buscarPorId(int id, String usuario) {

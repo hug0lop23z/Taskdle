@@ -44,6 +44,9 @@ CREATE TABLE IF NOT EXISTS subtareas (
     orden INT NOT NULL DEFAULT 0
 );
 
+CREATE INDEX IF NOT EXISTS idx_subtareas_tarea_orden
+    ON subtareas(tarea_id, orden);
+
 CREATE TABLE IF NOT EXISTS tareas_compartidas (
     tarea_id INT NOT NULL REFERENCES tareas(id) ON DELETE CASCADE,
     usuario VARCHAR(50) NOT NULL REFERENCES usuarios(nombre) ON DELETE CASCADE,
