@@ -590,6 +590,34 @@
         --cal-hour-label-width: 52px;
       }
 
+      .cal-day-agenda {
+        display: flex;
+        flex-direction: column;
+        gap: .55rem;
+        order: 1;
+      }
+
+      .cal-day-timeline-details {
+        order: 2;
+      }
+
+      .cal-day-timeline-details > summary {
+        display: block;
+        padding: .7rem .8rem;
+        color: var(--muted);
+        font-size: .82rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .cal-day-timeline-details[open] > .cal-day-timeline {
+        margin-top: .35rem;
+      }
+
+      .cal-day-unplanned {
+        order: 3;
+      }
+
       .cal-hour-label {
         padding-inline: .2rem;
       }

@@ -248,18 +248,9 @@
         })
         .filter(Boolean)
         .sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute);
-
-      const createDeadlineMoreButton = (tasks, className) => {
-        const more = document.createElement('button');
-        more.className = `cal-more-count ${className}`;
-        more.type = 'button';
-        more.textContent = `+${tasks.length}`;
-        more.title = `Mostrar ${tasks.length} tareas más`;
-        more.setAttribute('aria-label', `Mostrar ${tasks.length} tareas más`);
-        more.setAttribute('aria-expanded', 'false');
-        enableMoreTasksPopover(more, tasks);
-        return more;
-      };
+      const deadlineEntries = entries
+        .filter(entry => entry.kind === 'deadline')
+        .sort((a, b) => calendarEntryStart(a) - calendarEntryStart(b));
 
       for (let hour = 0; hour < 24; hour++) {
         const hourText = `${String(hour).padStart(2, '0')}:00`;
@@ -285,42 +276,6 @@
 
         const taskContainer = document.createElement('div');
         taskContainer.className = 'cal-hour-tasks';
-        const deadlineEntries = entries
-          .filter(entry => entry.kind === 'deadline' && calendarEntryStart(entry)?.getHours() === hour)
-          .sort((a, b) => calendarEntryStart(a) - calendarEntryStart(b));
-        const visibleDeadlineEntries = [];
-        const overlappingDeadlineEntries = [];
-        deadlineEntries.forEach(entry => {
-          const time = calendarEntryStart(entry);
-          const minute = time.getHours() * 60 + time.getMinutes();
-          const overlapsPlannedBlock = plannedBlocks.some(block =>
-            minute >= block.startMinute && minute < block.endMinute
-          );
-          (overlapsPlannedBlock ? overlappingDeadlineEntries : visibleDeadlineEntries).push(entry);
-        });
-        const overflowDeadlineEntries = [
-          ...visibleDeadlineEntries.slice(1),
-          ...overlappingDeadlineEntries
-        ];
-        const markerPosition = visibleDeadlineEntries.length
-          ? `min(calc(${calendarEntryStart(visibleDeadlineEntries[0]).getMinutes() / 60 * 100}% + 2px), calc(100% - 1.5rem))`
-          : '';
-        if (visibleDeadlineEntries.length) {
-          const pill = createCalendarPill(visibleDeadlineEntries[0]);
-          pill.style.top = markerPosition;
-          pill.style.right = overflowDeadlineEntries.length ? '2rem' : '.35rem';
-          taskContainer.appendChild(pill);
-        }
-        if (overflowDeadlineEntries.length) {
-          if (visibleDeadlineEntries.length) {
-            const more = createDeadlineMoreButton(overflowDeadlineEntries, 'cal-hour-more-count');
-            more.style.top = markerPosition;
-            taskContainer.appendChild(more);
-          } else {
-            label.classList.add('has-hidden-deadlines');
-            label.appendChild(createDeadlineMoreButton(overflowDeadlineEntries, 'cal-hour-conflict-count'));
-          }
-        }
         row.appendChild(taskContainer);
         timeline.appendChild(row);
       }
@@ -374,8 +329,57 @@
         });
       });
       timeline.appendChild(eventLayer);
+      const timelineDetails = document.createElement('details');
+      timelineDetails.className = 'cal-day-timeline-details';
+      timelineDetails.open = !window.matchMedia('(max-width: 640px)').matches;
+      const timelineSummary = document.createElement('summary');
+      timelineSummary.textContent = 'Ver cuadrícula por horas';
+      timelineDetails.append(timelineSummary, timeline);
+      if (!plannedBlocks.length && deadlineEntries.length) {
+        timelineDetails.classList.add('empty-deadline-day');
+      }
       enableCalendarDrop(timeline);
-      grid.appendChild(timeline);
+      grid.appendChild(timelineDetails);
+
+      const agenda = document.createElement('section');
+      agenda.className = 'cal-day-agenda';
+      const agendaHeading = document.createElement('h4');
+      agendaHeading.textContent = `Bloques planificados (${plannedBlocks.length})`;
+      agenda.appendChild(agendaHeading);
+      if (plannedBlocks.length) {
+        const agendaList = document.createElement('div');
+        agendaList.className = 'cal-day-agenda-list';
+        plannedBlocks.forEach(block => {
+          const item = createCalendarPill(block.entry);
+          item.classList.add('cal-day-agenda-item');
+          agendaList.appendChild(item);
+        });
+        agenda.appendChild(agendaList);
+      } else {
+        const emptyAgenda = document.createElement('p');
+        emptyAgenda.className = 'cal-day-agenda-empty';
+        emptyAgenda.textContent = 'No hay bloques planificados para este día.';
+        agenda.appendChild(emptyAgenda);
+      }
+      grid.appendChild(agenda);
+
+      if (deadlineEntries.length) {
+        const unplanned = document.createElement('details');
+        unplanned.className = 'cal-day-unplanned';
+        unplanned.open = !window.matchMedia('(max-width: 640px)').matches || !plannedBlocks.length;
+        const summary = document.createElement('summary');
+        summary.textContent = `Vencimientos y tareas sin horario (${deadlineEntries.length})`;
+        unplanned.appendChild(summary);
+        const unplannedList = document.createElement('div');
+        unplannedList.className = 'cal-day-unplanned-list';
+        deadlineEntries.forEach(entry => {
+          const item = createCalendarPill(entry);
+          item.classList.add('cal-day-unplanned-item');
+          unplannedList.appendChild(item);
+        });
+        unplanned.appendChild(unplannedList);
+        grid.appendChild(unplanned);
+      }
     }
 
     function calendarDropHour(target, clientY) {
