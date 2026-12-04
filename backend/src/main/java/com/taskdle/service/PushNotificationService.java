@@ -26,6 +26,7 @@ public class PushNotificationService {
     private record MemorySubscription(long id, String usuario, String endpoint, String p256dh, String auth) {}
 
     private static final long REMINDER_WINDOW_SECONDS = 90;
+    private static final long REMINDER_CHECK_INTERVAL_SECONDS = 5;
     private static final ConcurrentHashMap<String, MemorySubscription> memorySubscriptions = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, Long> memoryDeliveries = new ConcurrentHashMap<>();
     private static final AtomicLong memorySubscriptionIds = new AtomicLong();
@@ -53,7 +54,9 @@ public class PushNotificationService {
             try {
                 Security.addProvider(new BouncyCastleProvider());
                 configuredService = new PushService(publicKey, privateKey, subject);
-                scheduler.scheduleWithFixedDelay(this::dispatchSafely, 10, 30, TimeUnit.SECONDS);
+                scheduler.scheduleWithFixedDelay(
+                    this::dispatchSafely, 1, REMINDER_CHECK_INTERVAL_SECONDS, TimeUnit.SECONDS
+                );
                 System.out.println("  ✅ Notificaciones push habilitadas.");
             } catch (Exception e) {
                 System.err.println("[PushNotificationService] No se pudieron cargar las claves VAPID: " + e.getMessage());

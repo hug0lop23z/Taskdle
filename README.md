@@ -54,7 +54,7 @@ Taskdle adapta los controles al espacio disponible: las secciones de resumen, fi
 
 El Service Worker permite cargar la aplicación y consultar tareas guardadas cuando no hay conexión. Si se realizan cambios sin conexión, el frontend los encola e intenta sincronizarlos al reconectar.
 
-Desde el menú de usuario puedes activar notificaciones push en cada dispositivo. Taskdle avisa al inicio de un bloque planificado y al llegar la fecha límite, siempre que la tarea no esté completada. En iPhone, instala primero la PWA desde Safari con **Añadir a pantalla de inicio** y acepta el permiso de notificaciones. El backend debe permanecer activo para enviar recordatorios puntuales.
+Desde el menú de usuario puedes activar notificaciones push en cada dispositivo. Taskdle avisa al inicio de un bloque planificado y al llegar la fecha límite, siempre que la tarea no esté completada. El backend comprueba los recordatorios cada 5 segundos mientras está activo; el proveedor push o el dispositivo pueden añadir demora. En iPhone, instala primero la PWA desde Safari con **Añadir a pantalla de inicio** y acepta el permiso. Un backend que duerme no puede enviar recordatorios puntuales.
 
 <p align="center">
   <img src="docs/images/taskdle-movil.png" alt="Panel de Taskdle adaptado a una pantalla móvil" width="312">

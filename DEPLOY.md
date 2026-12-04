@@ -59,7 +59,8 @@
 7. Copia la URL que te da Render (ej: `https://taskdle-backend.onrender.com`)
 
 > **Nota**: El plan gratuito de Render "duerme" tras 15 min de inactividad. El primer request puede tardar ~30s.
-> Para que los recordatorios programados lleguen puntualmente, el backend debe permanecer activo; un servicio que duerme no puede ejecutar el comprobador cada 30 segundos.
+> Con el backend activo, los recordatorios se comprueban cada 5 segundos; el proveedor push o el dispositivo pueden añadir demora.
+> Un servicio que duerme no puede ejecutar el comprobador, así que los recordatorios no serán puntuales mientras esté inactivo.
 
 ---
 
