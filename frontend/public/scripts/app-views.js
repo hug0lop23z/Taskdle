@@ -7,12 +7,9 @@
       const calView = document.getElementById('calendar-view');
       const rulView = document.getElementById('ruleta-view');
       const filters = document.getElementById('filters-disclosure');
-      const viewLabels = { list: 'Lista', calendar: 'Calendario', ruleta: 'Ruleta' };
-      document.getElementById('current-view-label').textContent = viewLabels[v];
       document.querySelectorAll('.header-view-option').forEach(option => {
-        option.hidden = option.dataset.view === v;
+        option.setAttribute('aria-pressed', String(option.dataset.view === v));
       });
-      document.getElementById('header-view-menu').open = false;
       const viewActions = document.getElementById('view-actions');
       viewActions.hidden = v !== 'list';
       if (viewActions.hidden) viewActions.open = false;

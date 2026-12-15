@@ -459,9 +459,12 @@
       header {
         padding: .8rem 1rem;
         gap: .35rem;
+        grid-template-columns: minmax(0, 1fr) auto;
       }
 
-      header > div:last-child {
+      .header-right {
+        grid-column: 2;
+        grid-row: 1;
         gap: .35rem;
       }
 
@@ -469,11 +472,40 @@
         gap: .45rem;
       }
 
-      .header-view-summary {
-        min-height: 38px;
-        gap: .35rem;
-        padding: .4rem .55rem;
-        font-size: .82rem;
+      .header-view-switch {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+        gap: .6rem;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      .header-view-option {
+        width: 46px;
+        min-height: 46px;
+        padding: 0;
+        border-color: var(--border);
+        border-radius: 50%;
+        background: var(--surface2);
+        color: var(--muted);
+      }
+
+      .header-view-option[aria-pressed="true"] {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--on-primary);
+        box-shadow: 0 3px 10px rgba(43, 61, 52, 0.12);
+      }
+
+      .header-view-option .icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .header-view-option-label {
+        display: none;
       }
 
       .user-badge {

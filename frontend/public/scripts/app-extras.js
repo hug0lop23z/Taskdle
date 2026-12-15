@@ -175,10 +175,6 @@
         closeViewActions();
         document.querySelector('.view-actions-summary').focus();
       }
-      if (e.key === 'Escape' && document.getElementById('header-view-menu').open) {
-        document.getElementById('header-view-menu').open = false;
-        document.getElementById('header-view-summary').focus();
-      }
       if (e.key === 'Enter') {
         if (document.getElementById('panel-login').style.display !== 'none'
           && document.getElementById('auth-page').style.display !== 'none') doLogin();

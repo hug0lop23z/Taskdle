@@ -56,8 +56,6 @@
       if (filters.open && !filters.contains(event.target)) filters.open = false;
       const viewActions = document.getElementById('view-actions');
       if (viewActions.open && !viewActions.contains(event.target)) viewActions.open = false;
-      const headerViewMenu = document.getElementById('header-view-menu');
-      if (headerViewMenu.open && !headerViewMenu.contains(event.target)) headerViewMenu.open = false;
     });
     document.addEventListener('toggle', event => {
       const details = event.target;

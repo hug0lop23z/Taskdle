@@ -172,17 +172,11 @@
         <img src="./icon.svg" class="logo" alt="Taskdle logo" style="height: 1.6rem;">
         <h2>Taskdle</h2>
       </div>
-      <details class="header-view-menu" id="header-view-menu">
-        <summary class="header-view-summary" id="header-view-summary" aria-label="Cambiar vista" title="Cambiar vista">
-          <span id="current-view-label">Lista</span>
-          <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
-        </summary>
-        <div class="header-view-options" role="group" aria-label="Otras vistas">
-          <button class="header-view-option" id="view-option-list" type="button" data-view="list" onclick="showView('list')" hidden><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg> Lista</button>
-          <button class="header-view-option" id="view-option-calendar" type="button" data-view="calendar" onclick="showView('calendar')"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg> Calendario</button>
-          <button class="header-view-option" id="view-option-roulette" type="button" data-view="ruleta" onclick="showView('ruleta')"><svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg> Ruleta</button>
-        </div>
-      </details>
+      <nav class="header-view-switch" role="group" aria-label="Cambiar vista">
+        <button class="header-view-option" id="view-option-list" type="button" data-view="list" aria-label="Lista" title="Lista" aria-pressed="true" onclick="showView('list')"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg><span class="header-view-option-label">Lista</span></button>
+        <button class="header-view-option" id="view-option-calendar" type="button" data-view="calendar" aria-label="Calendario" title="Calendario" aria-pressed="false" onclick="showView('calendar')"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span class="header-view-option-label">Calendario</span></button>
+        <button class="header-view-option" id="view-option-roulette" type="button" data-view="ruleta" aria-label="Ruleta" title="Ruleta" aria-pressed="false" onclick="showView('ruleta')"><svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg><span class="header-view-option-label">Ruleta</span></button>
+      </nav>
       <div class="header-right">
         <div class="user-menu" id="user-menu">
           <button class="user-badge" id="user-menu-trigger" type="button" aria-expanded="false" aria-controls="user-menu-dropdown" onclick="toggleUserMenu()">
