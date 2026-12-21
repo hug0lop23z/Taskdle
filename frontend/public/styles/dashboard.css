@@ -218,6 +218,88 @@
       color: var(--danger);
     }
 
+    .palette-picker {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .35rem;
+      padding: .65rem .15rem .3rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .palette-picker-title {
+      grid-column: 1 / -1;
+      padding: 0 .45rem .15rem;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 600;
+    }
+
+    .palette-option {
+      display: flex;
+      min-width: 0;
+      min-height: 38px;
+      align-items: center;
+      gap: .5rem;
+      padding: .4rem .5rem;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: .74rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .palette-option:hover,
+    .palette-option[aria-pressed="true"] {
+      border-color: var(--border);
+      background: var(--surface2);
+    }
+
+    .palette-option:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .palette-swatch {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 auto;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--swatch-color);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .palette-option[data-palette="sage"] .palette-swatch {
+      --swatch-color: #52796f;
+    }
+
+    .palette-option[data-palette="ocean"] .palette-swatch {
+      --swatch-color: #416b82;
+    }
+
+    .palette-option[data-palette="lavender"] .palette-swatch {
+      --swatch-color: #75628f;
+    }
+
+    .palette-option[data-palette="clay"] .palette-swatch {
+      --swatch-color: #986a55;
+    }
+
+    .palette-option .icon {
+      width: 14px;
+      height: 14px;
+      margin-left: auto;
+      color: var(--primary);
+      opacity: 0;
+    }
+
+    .palette-option[aria-pressed="true"] .icon {
+      opacity: 1;
+    }
+
     @media (max-width: 480px) {
       .user-badge .name {
         display: none;

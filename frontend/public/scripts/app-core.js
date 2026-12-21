@@ -18,7 +18,12 @@
         const use = button.querySelector('use');
         if (use) use.setAttribute('href', `#icon-${name}`);
       });
-      document.querySelector('meta[name="theme-color"]').content = isDark ? '#202a27' : '#f4f6f3';
+      const palette = document.documentElement.dataset.palette;
+      document.querySelectorAll('.palette-option').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.palette === palette));
+      });
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement)
+        .getPropertyValue('--bg').trim();
     }
 
     function toggleUserMenu(forceClose = false) {

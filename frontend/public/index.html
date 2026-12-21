@@ -187,6 +187,13 @@
           <div class="user-menu-dropdown" id="user-menu-dropdown">
             <div class="user-menu-heading" id="user-menu-heading">Usuario</div>
             <button class="user-menu-item" id="btn-theme" type="button" onclick="toggleTheme()"><svg class="icon" aria-hidden="true"><use href="#icon-moon"></use></svg><span>Tema</span></button>
+            <section class="palette-picker" aria-label="Paleta de colores">
+              <h3 class="palette-picker-title">Color de la app</h3>
+              <button class="palette-option" type="button" data-palette="sage" aria-label="Paleta salvia" aria-pressed="true" onclick="setColorPalette('sage')"><span class="palette-swatch" aria-hidden="true"></span><span>Salvia</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></button>
+              <button class="palette-option" type="button" data-palette="ocean" aria-label="Paleta océano" aria-pressed="false" onclick="setColorPalette('ocean')"><span class="palette-swatch" aria-hidden="true"></span><span>Océano</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></button>
+              <button class="palette-option" type="button" data-palette="lavender" aria-label="Paleta lavanda" aria-pressed="false" onclick="setColorPalette('lavender')"><span class="palette-swatch" aria-hidden="true"></span><span>Lavanda</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></button>
+              <button class="palette-option" type="button" data-palette="clay" aria-label="Paleta terracota" aria-pressed="false" onclick="setColorPalette('clay')"><span class="palette-swatch" aria-hidden="true"></span><span>Terracota</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></button>
+            </section>
             <button class="user-menu-item" id="btn-notifications" type="button" onclick="togglePushNotifications()"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg><span id="notifications-label">Activar notificaciones</span></button>
             <button class="user-menu-item" type="button" onclick="toggleUserMenu(true); openGroupsModal()"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg><span>Grupos y amigos</span></button>
             <button class="user-menu-item logout" type="button" onclick="doLogout()"><svg class="icon" aria-hidden="true"><use href="#icon-logout"></use></svg><span>Cerrar sesión</span></button>

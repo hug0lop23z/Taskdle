@@ -41,6 +41,22 @@
       }, 400);
     }
 
+    function setColorPalette(palette) {
+      const availablePalettes = ['sage', 'ocean', 'lavender', 'clay'];
+      if (!availablePalettes.includes(palette)) {
+        throw new RangeError(`Paleta de color no válida: ${palette}`);
+      }
+
+      document.documentElement.classList.add('theme-switching');
+      document.documentElement.dataset.palette = palette;
+      localStorage.setItem('palette', palette);
+      updateThemeIcons();
+
+      setTimeout(() => {
+        document.documentElement.classList.remove('theme-switching');
+      }, 400);
+    }
+
     updateThemeIcons();
     syncResponsiveDisclosures();
     window.addEventListener('resize', syncResponsiveDisclosures);
