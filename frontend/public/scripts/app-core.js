@@ -22,6 +22,10 @@
       document.querySelectorAll('.palette-option').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.palette === palette));
       });
+      document.getElementById('btn-contrast').setAttribute(
+        'aria-pressed',
+        String(document.documentElement.dataset.contrast === 'high')
+      );
       document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement)
         .getPropertyValue('--bg').trim();
     }

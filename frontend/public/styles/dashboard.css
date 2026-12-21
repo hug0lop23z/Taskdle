@@ -199,6 +199,15 @@
       background: var(--surface2);
     }
 
+    .user-menu-item[aria-pressed="true"] {
+      background: var(--surface2);
+      color: var(--primary);
+    }
+
+    .user-menu-item[aria-pressed="true"] .icon {
+      color: var(--primary);
+    }
+
     .user-menu-item:disabled {
       cursor: not-allowed;
       opacity: .65;

@@ -57,6 +57,24 @@
       }, 400);
     }
 
+    function toggleHighContrast() {
+      document.documentElement.classList.add('theme-switching');
+
+      const isHighContrast = document.documentElement.dataset.contrast === 'high';
+      if (isHighContrast) {
+        delete document.documentElement.dataset.contrast;
+        localStorage.setItem('contrast', 'normal');
+      } else {
+        document.documentElement.dataset.contrast = 'high';
+        localStorage.setItem('contrast', 'high');
+      }
+      updateThemeIcons();
+
+      setTimeout(() => {
+        document.documentElement.classList.remove('theme-switching');
+      }, 400);
+    }
+
     updateThemeIcons();
     syncResponsiveDisclosures();
     window.addEventListener('resize', syncResponsiveDisclosures);
