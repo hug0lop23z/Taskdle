@@ -67,7 +67,7 @@ public class PushSubscriptionDao {
                   SELECT 1 FROM tareas_compartidas tc
                   WHERE tc.tarea_id = t.id AND tc.usuario = ps.usuario
               )
-            WHERE t.deleted_at IS NULL AND t.estado <> 'COMPLETADA' AND t.inicio_planificado >= ? AND t.inicio_planificado < ?
+            WHERE t.estado <> 'COMPLETADA' AND t.inicio_planificado >= ? AND t.inicio_planificado < ?
             UNION ALL
             SELECT ps.id, ps.usuario, ps.endpoint, ps.p256dh, ps.auth,
                    t.id AS tarea_id, t.titulo, 'deadline' AS tipo, t.fecha_limite AS programado_en
@@ -77,7 +77,7 @@ public class PushSubscriptionDao {
                   SELECT 1 FROM tareas_compartidas tc
                   WHERE tc.tarea_id = t.id AND tc.usuario = ps.usuario
               )
-            WHERE t.deleted_at IS NULL AND t.estado <> 'COMPLETADA' AND t.fecha_limite >= ? AND t.fecha_limite < ?
+            WHERE t.estado <> 'COMPLETADA' AND t.fecha_limite >= ? AND t.fecha_limite < ?
               AND (t.inicio_planificado IS NULL OR t.fecha_limite <> t.inicio_planificado)
             ORDER BY programado_en
             """;

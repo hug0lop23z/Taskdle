@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Taskdle</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -21,8 +21,6 @@
   <link rel="stylesheet" href="./styles/calendar.css">
   <link rel="stylesheet" href="./styles/components.css">
   <script src="./theme.js"></script>
-  <link rel="stylesheet" href="./styles/planner.css">
-  <link rel="stylesheet" href="./styles/mobile.css">
 </head>
 
 <body>
@@ -44,7 +42,6 @@
     <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5m-5 5V3"/></symbol>
     <symbol id="icon-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol>
-    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
     <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
     <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
     <symbol id="icon-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
@@ -178,13 +175,10 @@
       </div>
       <nav class="header-view-switch" role="group" aria-label="Cambiar vista">
         <button class="header-view-option" id="view-option-list" type="button" data-view="list" aria-label="Lista" title="Lista" aria-pressed="true" onclick="showView('list')"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg><span class="header-view-option-label">Lista</span></button>
-        <button class="mobile-only dock-action" data-panel="today" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg>Mi día</button>
-        <button class="mobile-only dock-action dock-create" aria-label="Nueva tarea" onclick="openModal()"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg></button>
         <button class="header-view-option" id="view-option-calendar" type="button" data-view="calendar" aria-label="Calendario" title="Calendario" aria-pressed="false" onclick="showView('calendar')"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span class="header-view-option-label">Calendario</span></button>
         <button class="header-view-option" id="view-option-roulette" type="button" data-view="ruleta" aria-label="Ruleta" title="Ruleta" aria-pressed="false" onclick="showView('ruleta')"><svg class="icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg><span class="header-view-option-label">Ruleta</span></button>
       </nav>
       <div class="header-right">
-        <button class="mobile-only dashboard-icon-trigger" id="search-toggle" aria-label="Buscar y ordenar" aria-controls="search-fields" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg></button>
         <div class="user-menu" id="user-menu">
           <button class="user-badge" id="user-menu-trigger" type="button" aria-expanded="false" aria-controls="user-menu-dropdown" onclick="toggleUserMenu()">
             <span class="avatar" id="user-avatar">U</span>
@@ -211,12 +205,7 @@
     </header>
 
     <section class="upcoming-section" id="upcoming-section" aria-labelledby="upcoming-title">
-      <h3 class="upcoming-title" id="upcoming-title">
-        <span>Próximos 7 días</span>
-        <button id="week-toggle" class="mobile-only" aria-expanded="false" aria-controls="upcoming-days">
-          Próximos 7 días <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"/></svg>
-        </button>
-      </h3>
+      <h3 class="upcoming-title" id="upcoming-title">Próximos 7 días</h3>
       <div class="upcoming-days" id="upcoming-days"></div>
     </section>
 
@@ -239,10 +228,6 @@
         </div>
       </details>
 
-      <div class="mobile-only quick-actions">
-        <button data-panel="board">Tablero</button><button data-panel="plan">Planificar</button>
-        <button data-panel="more">Más</button>
-      </div>
       <details class="view-actions" id="view-actions">
         <summary class="view-actions-summary dashboard-icon-trigger" aria-label="Abrir exportación" title="Exportar tareas">
           <svg class="icon" aria-hidden="true"><use href="#icon-more"></use></svg>
@@ -257,18 +242,6 @@
     </div>
 
     <div class="main-content" id="list-view">
-      <div class="tools" id="tools">
-        <div id="search-fields">
-        <input type="search" id="find-task" aria-label="Buscar tareas" placeholder="Buscar tareas, etiquetas o pasos…">
-        <select id="sort-task" aria-label="Ordenar tareas">
-          <option value="default">Orden habitual</option><option value="deadline">Vencimiento</option>
-          <option value="priority">Prioridad</option><option value="title">Título A–Z</option><option value="custom">Mi orden</option>
-        </select>
-        </div>
-        <button data-panel="today">Mi día</button><button data-panel="board">Tablero</button>
-        <button data-panel="plan">Planificar</button><button data-panel="more">Más opciones</button>
-        <button id="sync-status" hidden onclick="syncOfflineTasks()"></button>
-      </div>
       <div class="task-grid" id="task-grid"></div>
     </div>
 
@@ -279,11 +252,6 @@
           <button class="cal-arrow" onclick="navigateCalendar(-1)" aria-label="Periodo anterior"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg></button>
           <h3 id="cal-title">Calendario</h3>
           <button class="cal-arrow" onclick="navigateCalendar(1)" aria-label="Periodo siguiente"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
-        </div>
-        <div class="mobile-only day-jump">
-          <button type="button" id="jump-today">Hoy</button>
-          <input type="date" id="jump-date" aria-label="Ir a una fecha">
-          <button type="button" id="jump-hour">Ahora</button>
         </div>
         <div class="cal-view-switch" role="group" aria-label="Vista del calendario">
           <button class="cal-view-btn active" type="button" data-calendar-mode="month" aria-pressed="true" onclick="setCalendarMode('month')">Mes</button>
@@ -306,11 +274,6 @@
     <!-- ── Ruleta View ──────────────────────────────────────── -->
     <div id="ruleta-view">
       <div class="ruleta-container">
-        <div class="tools">
-          <select id="spin-mode" aria-label="Modo"><option value="smart">Inteligente</option><option value="random">Al azar</option></select>
-          <input type="number" id="spin-time" min="1" value="30" aria-label="Minutos disponibles" style="width:5rem"> min
-          <select id="spin-energy" aria-label="Energía"><option value="1">Energía baja</option><option value="2" selected>Media</option><option value="3">Alta</option></select>
-        </div>
         <button class="btn-ruleta" id="btn-spin" onclick="tirarRuleta()"><svg class="icon" aria-hidden="true"><use href="#icon-rotate"></use></svg> Tirar Ruleta</button>
         <div class="ruleta-result" id="ruleta-result">
           <div class="empty-state" style="padding:2rem 0"><svg class="empty-icon icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg><p>Gira la ruleta para obtener tu próxima tarea.</p></div>
@@ -318,7 +281,6 @@
       </div>
     </div>
 
-    <button id="mini-clock" data-panel="timer" aria-label="Abrir Pomodoro" hidden></button>
     <!-- FAB -->
     <button class="fab" id="fab-btn" onclick="openModal()" title="Nueva tarea" aria-label="Nueva tarea"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg></button>
   </div>
@@ -453,10 +415,6 @@
   <!-- ── Toast container ───────────────────────────────────────── -->
   <div class="toast-container" id="toast-container"></div>
 
-  <dialog id="workspace" aria-labelledby="panel-title"></dialog>
-  <script src="./scripts/outbox.js"></script>
-  <script type="module" src="./scripts/planner.js"></script>
-  <script type="module" src="./scripts/mobile.js"></script>
   <script src="./scripts/app-core.js"></script>
   <script src="./scripts/app-state.js"></script>
   <script src="./scripts/app-sync.js"></script>

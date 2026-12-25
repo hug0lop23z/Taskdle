@@ -270,29 +270,3 @@ Las columnas `inicio_planificado` y `fin_planificado` se añaden automáticament
 ```
 
 Para desplegar los servicios en Vercel, Render y Supabase, consulta la [guía de despliegue](DEPLOY.md). No guardes contraseñas, cadenas de conexión ni datos personales en el repositorio.
-
-## Planificación y colaboración
-
-En la lista, busca por título, descripción, etiqueta o subtarea. En **Organizar** puedes indicar una etiqueta y su color, una posición para «Mi orden», duración, energía y una tarea previa. La duración inicial es de 25 minutos. Las dependencias orientan la planificación y la ruleta, pero permiten completar tareas manualmente.
-
-- **Mi día** reúne vencidas, entregas y bloques del día. Puedes fijar tres objetivos.
-- **Tablero** permite arrastrar tarjetas o cambiar su estado con el selector.
-- **Planificar** calcula una propuesta dentro de una franja. Excluye tareas completadas, bloqueadas, ya programadas o de otras personas. Respeta las fechas límite. Confirma los bloques para guardarlos. Las escrituras se hacen por separado y la aplicación indica cuántas se guardaron.
-- **Ruleta** ofrece azar puro o selección ponderada entre las tres mejores candidatas por urgencia, prioridad, duración, antigüedad y energía.
-- **Más opciones** contiene Pomodoro, estadísticas, rachas, plantillas y papelera. Las tareas propias se pueden restaurar. Al quitar una tarea ajena se abandona la colaboración.
-- **Organizar** también permite comentar y descargar adjuntos. Cada archivo admite hasta 250 KiB. La vista recupera los últimos 100 eventos en PostgreSQL. El historial registra operaciones de la aplicación con sesión activa, sin versiones completas ni restauración de ediciones.
-- **Google Calendar** abre un borrador de evento con título y horario para confirmar en Google. Los cambios posteriores no se sincronizan. Las acciones de las notificaciones dependen del navegador. Para el aviso local de 10 minutos mantén la aplicación abierta.
-
-### Almacenamiento y despliegue
-
-Despliega primero el backend y después la interfaz. El arranque del backend aplica las sentencias idempotentes de `backend/src/main/resources/schema.sql`. Comprueba en una base de pruebas que el rol de la aplicación pueda modificar el esquema y acceder a `tarea_eventos` con RLS. El modo en memoria pierde los datos al reiniciar. La actividad y la papelera requieren iniciar sesión después de actualizar, reiniciar el servidor o transcurridas 24 horas. Las sesiones están en la memoria de una instancia.
-
-Las tareas y los bloques confirmados se guardan en el servidor. Las etiquetas, posición, dependencias, estimaciones, objetivos, plantillas, sesiones Pomodoro, logros y métricas se guardan por cuenta en ese navegador. Las estadísticas empiezan a contabilizar cambios locales desde la actualización.
-
-IndexedDB conserva las escrituras de tareas pendientes por cuenta. Al conectarse, el cliente vuelve a intentarlo y conserva los fallos. El indicador permite reintentar. No borres los datos locales si hay cambios pendientes. El servidor calcula las diferencias a partir de una consulta de tareas cada 30 segundos con pestaña visible. Un cursor desconocido provoca una recarga completa.
-
-### Verificación
-
-- Ejecuta `node --test frontend/test/*.mjs` desde la raíz con Node 22 o superior.
-- Ejecuta `gradle -p backend test` con JDK 17 y Gradle 8.5.
-- En pruebas, crea dos cuentas y comparte una tarea. Comprueba comentarios y adjuntos, eliminación y restauración por el propietario, reconexión con una escritura fallida y recepción de notificaciones. Comprueba también un bloque que se solape con la disponibilidad del planificador.

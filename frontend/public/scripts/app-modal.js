@@ -109,7 +109,7 @@
     }
 
     function startModalSheetDrag(event) {
-      if (!window.matchMedia('(max-width: 768px)').matches) return;
+      if (!window.matchMedia('(max-width: 480px)').matches) return;
       event.preventDefault();
 
       const modal = document.querySelector('#modal-overlay .modal');
@@ -191,7 +191,7 @@
         const taskId = editingTaskId;
         let res;
         if (isEditing && taskId < 0) {
-          await changeQueue(queue => {
+          const queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
           const queuedCreate = queue.find(item => item.id === -taskId && item.url === API_BASE + '/api/tareas');
           if (!queuedCreate) throw new Error('No se encontró la tarea sin sincronizar');
           const queuedBody = JSON.parse(queuedCreate.options.body);
@@ -204,7 +204,7 @@
             delete queuedBody.zonaHoraria;
           }
           queuedCreate.options.body = JSON.stringify(queuedBody);
-          });
+          localStorage.setItem('offlineQueue', JSON.stringify(queue));
           if (navigator.onLine) {
             await syncOfflineTasks();
             res = { ok: true, json: async () => ({ ok: true }) };
