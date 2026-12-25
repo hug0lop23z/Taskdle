@@ -1,11 +1,11 @@
     // ── Ruleta ───────────────────────────────────────────────────
     function tirarRuleta() {
-      const tasks = allTasks.filter(t => t.estado !== 'COMPLETADA');
+      const tasks = window.planner?.spin() ?? allTasks.filter(t => t.estado !== 'COMPLETADA');
       const resultDiv = document.getElementById('ruleta-result');
       const btn = document.getElementById('btn-spin');
       
       if (tasks.length === 0) {
-        resultDiv.innerHTML = `<div class="empty-state" style="padding:2rem 0">${icon('check', 'empty-icon')}<p>¡No tienes tareas pendientes! Tómate un descanso.</p></div>`;
+        resultDiv.innerHTML = `<div class="empty-state" style="padding:2rem 0">${icon('check', 'empty-icon')}<p>No hay tareas disponibles. Prueba con más minutos o el modo al azar.</p></div>`;
         return;
       }
 

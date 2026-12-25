@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="./styles/calendar.css">
   <link rel="stylesheet" href="./styles/components.css">
   <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./styles/planner.css">
 </head>
 
 <body>
@@ -242,6 +243,16 @@
     </div>
 
     <div class="main-content" id="list-view">
+      <div class="tools" id="tools">
+        <input type="search" id="find-task" aria-label="Buscar tareas" placeholder="Buscar tareas, etiquetas o pasos…">
+        <select id="sort-task" aria-label="Ordenar tareas">
+          <option value="default">Orden habitual</option><option value="deadline">Vencimiento</option>
+          <option value="priority">Prioridad</option><option value="title">Título A–Z</option><option value="custom">Mi orden</option>
+        </select>
+        <button data-panel="today">Mi día</button><button data-panel="board">Tablero</button>
+        <button data-panel="plan">Planificar</button><button data-panel="more">Más opciones</button>
+        <button id="sync-status" hidden onclick="syncOfflineTasks()"></button>
+      </div>
       <div class="task-grid" id="task-grid"></div>
     </div>
 
@@ -274,6 +285,11 @@
     <!-- ── Ruleta View ──────────────────────────────────────── -->
     <div id="ruleta-view">
       <div class="ruleta-container">
+        <div class="tools">
+          <select id="spin-mode" aria-label="Modo"><option value="smart">Inteligente</option><option value="random">Al azar</option></select>
+          <input type="number" id="spin-time" min="1" value="30" aria-label="Minutos disponibles" style="width:5rem"> min
+          <select id="spin-energy" aria-label="Energía"><option value="1">Energía baja</option><option value="2" selected>Media</option><option value="3">Alta</option></select>
+        </div>
         <button class="btn-ruleta" id="btn-spin" onclick="tirarRuleta()"><svg class="icon" aria-hidden="true"><use href="#icon-rotate"></use></svg> Tirar Ruleta</button>
         <div class="ruleta-result" id="ruleta-result">
           <div class="empty-state" style="padding:2rem 0"><svg class="empty-icon icon" aria-hidden="true"><use href="#icon-shuffle"></use></svg><p>Gira la ruleta para obtener tu próxima tarea.</p></div>
@@ -415,6 +431,9 @@
   <!-- ── Toast container ───────────────────────────────────────── -->
   <div class="toast-container" id="toast-container"></div>
 
+  <dialog id="workspace" aria-labelledby="panel-title"></dialog>
+  <script src="./scripts/outbox.js"></script>
+  <script type="module" src="./scripts/planner.js"></script>
   <script src="./scripts/app-core.js"></script>
   <script src="./scripts/app-state.js"></script>
   <script src="./scripts/app-sync.js"></script>

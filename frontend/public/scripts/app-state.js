@@ -125,6 +125,7 @@
         const data = await res.json();
         if (data.ok) {
           currentUser = data.usuario;
+          if (data.token) localStorage.setItem('session:' + ownerKey(),data.token);
           enterDashboard();
         } else {
           if (data.error === 'Network' || !res.ok) {
@@ -156,6 +157,7 @@
         const data = await res.json();
         if (data.ok) {
           currentUser = data.usuario;
+          if (data.token) localStorage.setItem('session:' + ownerKey(),data.token);
           enterDashboard();
           toast('¡Cuenta creada! Bienvenido', 'success');
         } else {
@@ -176,6 +178,10 @@
       void removePushSubscriptionForLogout(currentUser);
       stopAutoSync();
       localStorage.removeItem('taskdle_user');
+      localStorage.removeItem('session:' + ownerKey());
+      taskCursor = '';
+      taskMutationVersion++;
+      window.planner?.reset();
       currentUser = null;
       allTasks = [];
       exitSelectMode();
@@ -198,13 +204,14 @@
       document.getElementById('user-avatar').textContent = currentUser[0].toUpperCase();
       const now = new Date();
       calendarDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      loadTareas();
+      syncOfflineTasks().finally(loadTareas);
       loadGroups();
       startAutoSync();
       syncPushNotificationState();
     }
 
     function renderTaskSnapshot() {
+      window.planner?.consumeIntent();
       const validIds = new Set(allTasks.map(t => t.id));
       for (const id of selectedTaskIds) {
         if (!validIds.has(id)) selectedTaskIds.delete(id);
@@ -220,7 +227,9 @@
       if (pendingDeadlineWrites > 0) return;
       const mutationVersion = taskMutationVersion;
       const cacheKey = 'cachedTasks_' + currentUser;
-      if (!navigator.onLine) {
+      const queued = await changeQueue();
+      if (mutationVersion !== taskMutationVersion || !currentUser) return;
+      if (!navigator.onLine || queued.length) {
         allTasks = JSON.parse(localStorage.getItem(cacheKey) || '[]');
         renderTaskSnapshot();
         return;
@@ -251,6 +260,7 @@
         const tasks = await res.json();
         if (!Array.isArray(tasks)) throw new Error('La respuesta de tareas no tiene un formato válido');
         if (mutationVersion !== taskMutationVersion || pendingDeadlineWrites > 0) return;
+        taskCursor = '';
         const tasksChanged = JSON.stringify(allTasks) !== JSON.stringify(tasks);
         allTasks = tasks;
         if (!renderedCachedTasks || tasksChanged) {

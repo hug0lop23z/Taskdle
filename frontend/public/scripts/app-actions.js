@@ -10,7 +10,7 @@
         const data = await res.json();
         if (data.ok) {
           const t = allTasks.find(x => x.id === id);
-          if (t) t.estado = estado;
+          if (t) { t.estado = estado; window.planner?.track(t); }
           saveCache();
           renderUpcomingDays();
           renderTareas();
@@ -20,12 +20,12 @@
              toast('Estado actualizado ✓', 'success');
           }
           if (data.ocurrenciasCreadas > 0) await loadTareas();
-        }
+        } else { renderedTaskSignatures.clear(); renderTareas(); toast('No se pudo actualizar','error'); }
       } catch (e) { toast('Error al actualizar', 'error'); }
     }
 
     async function eliminarTarea(id) {
-      if (!confirm('¿Eliminar esta tarea? Esta acción no se puede deshacer.')) return;
+      if (!confirm('¿Eliminar esta tarea? Las tareas propias irán a la papelera.')) return;
       try {
         const res = await apiFetch(API_BASE + `/api/tareas/${id}?usuario=${encodeURIComponent(currentUser)}`, {
           method: 'DELETE'
@@ -48,14 +48,14 @@
 
       try {
         if (id < 0) {
-          const queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
+          await changeQueue(queue => {
           const queuedCreate = queue.find(item => item.id === -id && item.url === API_BASE + '/api/tareas');
           if (!queuedCreate) throw new Error('No se encontró la tarea pendiente de sincronización');
           const queuedBody = JSON.parse(queuedCreate.options.body);
           delete queuedBody.frecuenciaRepeticion;
           delete queuedBody.zonaHoraria;
           queuedCreate.options.body = JSON.stringify(queuedBody);
-          localStorage.setItem('offlineQueue', JSON.stringify(queue));
+          });
           task.recurrenciaFrecuencia = null;
           task.recurrenciaActiva = false;
           saveCache();
@@ -317,6 +317,13 @@
         });
         const data = await res.json();
         if (data.ok) {
+           const task=allTasks.find(t=>t.id===id);
+           if (task && data.nuevoEstado) window.planner?.track({...task,estado:data.nuevoEstado});
+           if (task && data.offline) {
+             const step=task.subtareas.find(st=>st.id===subtareaId);
+             if (step) step.completada=completada;
+             saveCache();
+           }
            if (data.ocurrenciasCreadas === -1) {
                toast('Paso completado, pero no se pudo programar la siguiente repetición', 'error');
            } else if (data.nuevoEstado === 'COMPLETADA') {
@@ -348,16 +355,19 @@
        btn.textContent = 'Borrando...';
        
        try {
-           const ids = Array.from(selectedTaskIds);
+           let failed = 0;
+        const ids = Array.from(selectedTaskIds);
            for (const id of ids) {
-               await apiFetch(API_BASE + `/api/tareas/${id}?usuario=${encodeURIComponent(currentUser)}`, { method: 'DELETE' });
+               const res = await apiFetch(API_BASE + `/api/tareas/${id}?usuario=${encodeURIComponent(currentUser)}`, { method: 'DELETE' });
+            if (!res.ok || !(await res.json()).ok) { failed++; continue; }
                allTasks = allTasks.filter(t => t.id !== id);
            }
            saveCache();
            exitSelectMode();
            renderUpcomingDays();
            renderTareas();
-           toast('Tareas eliminadas', 'success');
+           if (failed) toast(failed + ' tareas no se pudieron eliminar', 'error');
+        else toast('Tareas eliminadas', 'success');
        } catch(e) {
            toast('Error al borrar. Algunas tareas podrían no haberse eliminado.', 'error');
            loadTareas();
@@ -395,15 +405,15 @@
         if(grid) grid.classList.remove('select-mode');
         selectedTaskIds.clear();
         updateBulkBar();
-        document.querySelectorAll('.task-checkbox').forEach(cb => cb.checked = false);
+        document.querySelectorAll('#task-grid .task-checkbox').forEach(cb => cb.checked = false);
     }
     
     function seleccionarTodas() {
-        const checkboxes = document.querySelectorAll('.task-checkbox');
+        const checkboxes = document.querySelectorAll('#task-grid .task-checkbox');
         checkboxes.forEach(cb => {
             cb.checked = true;
             const card = cb.closest('.task-card');
-            const id = parseInt(card.id.split('-')[1]);
+            const id = Number(card.id.slice(5));
             selectedTaskIds.add(id);
         });
         updateBulkBar();

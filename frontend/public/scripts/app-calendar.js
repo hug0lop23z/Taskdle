@@ -569,7 +569,7 @@
 
       try {
         if (taskId < 0) {
-          const queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
+          await changeQueue(queue => {
           const queuedCreate = queue.find(item => item.id === -taskId && item.url === API_BASE + '/api/tareas');
           if (!queuedCreate) throw new Error('No se pudo encontrar la tarea pendiente de sincronización');
           const queuedBody = JSON.parse(queuedCreate.options.body);
@@ -580,7 +580,7 @@
             queuedBody.fechaLimite = task.fechaLimite;
           }
           queuedCreate.options.body = JSON.stringify(queuedBody);
-          localStorage.setItem('offlineQueue', JSON.stringify(queue));
+          });
           toast(hasPlannedBlock
             ? 'Bloque actualizado; se sincronizará al reconectar'
             : 'Fecha límite actualizada; se sincronizará al reconectar', 'success');
