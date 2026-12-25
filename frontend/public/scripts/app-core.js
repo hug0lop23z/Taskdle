@@ -39,7 +39,7 @@
 
     let lastCompactMode = null;
     function syncResponsiveDisclosures() {
-      const compactMode = window.matchMedia('(max-width: 768px)').matches;
+      const compactMode = window.matchMedia('(max-width: 640px)').matches;
       if (compactMode === lastCompactMode) return;
       lastCompactMode = compactMode;
 
@@ -68,6 +68,42 @@
 
     function saveCache() {
        if (currentUser) localStorage.setItem('cachedTasks_' + currentUser, JSON.stringify(allTasks));
+    }
+
+    async function apiFetch(url, options = {}) {
+      if (!navigator.onLine) {
+        if (options.method && options.method !== 'GET') {
+           const id = new Date().getTime();
+           let queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
+           queue.push({ id, url, options });
+           localStorage.setItem('offlineQueue', JSON.stringify(queue));
+           toast('Registrado sin conexión (se enviará al reconectar)', 'warning');
+           return { ok: true, json: async () => ({ ok: true, offline: true, tempId: -id }) };
+        }
+        return { ok: false, json: async () => ({ ok: false, error: 'Offline' }) };
+      }
+      try {
+        return await fetch(url, options);
+      } catch(e) {
+        return { ok: false, json: async () => ({ ok: false, error: 'Network' }) };
+      }
+    }
+
+    async function syncOfflineTasks() {
+      let queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
+      if (queue.length === 0) return;
+      
+      toast(`Sincronizando ${queue.length} cambios...`, 'info');
+      let success = 0;
+      for (const item of queue) {
+        try {
+           const res = await fetch(item.url, item.options);
+           if(res.ok) success++;
+        } catch(e) {}
+      }
+      localStorage.removeItem('offlineQueue');
+      toast(`Sincronización completada (${success}/${queue.length})`, 'success');
+      if (currentUser) loadTareas();
     }
 
     function setPushNotificationButton(enabled, message, disabled = false) {

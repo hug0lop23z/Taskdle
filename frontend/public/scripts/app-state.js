@@ -93,7 +93,7 @@
     });
     document.addEventListener('toggle', event => {
       const details = event.target;
-      if (details.matches('.task-details') && window.matchMedia('(max-width: 768px)').matches) {
+      if (details.matches('.task-details') && window.matchMedia('(max-width: 640px)').matches) {
         const taskId = Number(details.dataset.taskId);
         if (details.open) expandedTaskDetails.add(taskId);
         else expandedTaskDetails.delete(taskId);
@@ -125,7 +125,6 @@
         const data = await res.json();
         if (data.ok) {
           currentUser = data.usuario;
-          if (data.token) localStorage.setItem('session:' + ownerKey(),data.token);
           enterDashboard();
         } else {
           if (data.error === 'Network' || !res.ok) {
@@ -157,7 +156,6 @@
         const data = await res.json();
         if (data.ok) {
           currentUser = data.usuario;
-          if (data.token) localStorage.setItem('session:' + ownerKey(),data.token);
           enterDashboard();
           toast('¡Cuenta creada! Bienvenido', 'success');
         } else {
@@ -178,13 +176,6 @@
       void removePushSubscriptionForLogout(currentUser);
       stopAutoSync();
       localStorage.removeItem('taskdle_user');
-      localStorage.removeItem('session:' + ownerKey());
-      taskCursor = '';
-      taskMutationVersion++;
-      window.planner?.reset();
-      calendarModeChosen=false;
-      document.getElementById('search-toggle').setAttribute('aria-expanded','false');
-      document.getElementById('search-fields').classList.remove('expanded');
       currentUser = null;
       allTasks = [];
       exitSelectMode();
@@ -207,14 +198,13 @@
       document.getElementById('user-avatar').textContent = currentUser[0].toUpperCase();
       const now = new Date();
       calendarDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      syncOfflineTasks().finally(loadTareas);
+      loadTareas();
       loadGroups();
       startAutoSync();
       syncPushNotificationState();
     }
 
     function renderTaskSnapshot() {
-      window.planner?.consumeIntent();
       const validIds = new Set(allTasks.map(t => t.id));
       for (const id of selectedTaskIds) {
         if (!validIds.has(id)) selectedTaskIds.delete(id);
@@ -230,9 +220,7 @@
       if (pendingDeadlineWrites > 0) return;
       const mutationVersion = taskMutationVersion;
       const cacheKey = 'cachedTasks_' + currentUser;
-      const queued = await changeQueue();
-      if (mutationVersion !== taskMutationVersion || !currentUser) return;
-      if (!navigator.onLine || queued.length) {
+      if (!navigator.onLine) {
         allTasks = JSON.parse(localStorage.getItem(cacheKey) || '[]');
         renderTaskSnapshot();
         return;
@@ -263,7 +251,6 @@
         const tasks = await res.json();
         if (!Array.isArray(tasks)) throw new Error('La respuesta de tareas no tiene un formato válido');
         if (mutationVersion !== taskMutationVersion || pendingDeadlineWrites > 0) return;
-        taskCursor = '';
         const tasksChanged = JSON.stringify(allTasks) !== JSON.stringify(tasks);
         allTasks = tasks;
         if (!renderedCachedTasks || tasksChanged) {

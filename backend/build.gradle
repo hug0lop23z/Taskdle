@@ -11,9 +11,6 @@ repositories {
 }
 
 dependencies {
-    implementation "com.google.code.gson:gson:2.11.0"
-    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
-    testImplementation "org.mockito:mockito-core:5.15.2"
     // PostgreSQL JDBC Driver
     implementation 'org.postgresql:postgresql:42.7.3'
     implementation 'nl.martijndwars:web-push:5.1.2'
@@ -43,4 +40,3 @@ tasks.register('fatJar', Jar) {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     }
 }
-test { useJUnitPlatform() }
