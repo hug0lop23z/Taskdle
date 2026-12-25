@@ -435,7 +435,7 @@
       opacity: .65;
     }
 
-    @media (min-width: 641px) and (max-width: 900px) {
+    @media (min-width: 769px) and (max-width: 900px) {
       .upcoming-section {
         padding: .65rem 1rem;
       }
@@ -455,7 +455,7 @@
       }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       header {
         padding: .8rem 1rem;
         gap: .35rem;

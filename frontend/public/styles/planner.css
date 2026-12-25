@@ -1,7 +1,7 @@
 .tools, .p-row {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 .tools {margin:0 0 1.1rem}
 .tools input[type=search] {flex:1;min-width:10rem}
-.tools :is(input,select,button), #workspace :is(button,input,select), .organize {
+.tools input,.tools select,.tools button,#workspace button,#workspace input,#workspace select, .organize {
   font:inherit;font-size:.86rem;color:var(--text);background:var(--surface);
   border:1px solid var(--border);border-radius:10px;padding:.65rem .8rem;max-width:100%;
 }
@@ -12,7 +12,7 @@
 #workspace::backdrop {background:#14271f80;backdrop-filter:blur(4px)}
 #workspace header {display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
 #workspace h2 {font-size:1.25rem}
-#workspace :is(h3,p,form,.p-row) {margin:.8rem 0}
+#workspace h3,#workspace p,#workspace form,#workspace .p-row {margin:.8rem 0}
 #workspace label {display:grid;gap:.4rem;font-size:.85rem}
 #workspace .entry {background:var(--surface2);border-radius:12px;padding:.85rem;margin:.5rem 0}
 #workspace small, #workspace p {color:var(--muted);line-height:1.5}

@@ -1,5 +1,6 @@
     // ── View Toggle ───────────────────────────────────────────────
     function showView(v) {
+      if (activeView !== v) window.scrollTo(0,0);
       activeView = v;
       const dashboard = document.getElementById('dashboard-page');
       dashboard.dataset.view = v;
@@ -24,7 +25,9 @@
         listView.style.display = 'none';
         calView.classList.add('visible');
         rulView.classList.remove('visible');
-        renderCalendar();
+        if (window.matchMedia('(max-width: 768px)').matches && !calendarModeChosen) {
+          setCalendarMode('day',false);
+        } else renderCalendar();
       } else {
         listView.style.display = 'none';
         calView.classList.remove('visible');
@@ -243,7 +246,7 @@
       ].filter(Boolean).join('');
       const detallesTitulo = subtareasHtml ? 'Detalles' : 'Descripción';
       const detallesHtml = detallesContenido ? `
-        <details class="task-details" data-task-id="${t.id}" ${window.matchMedia('(max-width: 640px)').matches ? (expandedTaskDetails.has(Number(t.id)) ? 'open' : '') : 'open'}>
+        <details class="task-details" data-task-id="${t.id}" ${window.matchMedia('(max-width: 768px)').matches ? (expandedTaskDetails.has(Number(t.id)) ? 'open' : '') : 'open'}>
           <summary class="task-details-summary" onclick="this.parentElement.dataset.userToggled='true'">
             <span>${detallesTitulo}</span>
             ${subtareasResumen ? `<span class="task-details-count">${subtareasResumen}</span>` : ''}
@@ -269,7 +272,7 @@
     ${detallesHtml}
     <div class="task-meta">${metaInfo}</div>
     <div class="task-footer">
-      <select class="state-select ${t.estado}" id="sel-${t.id}"
+      <select aria-label="Estado de la tarea" class="state-select ${t.estado}" id="sel-${t.id}"
         onchange="cambiarEstado(${t.id}, this.value, this)">
         <option value="PENDIENTE"   ${t.estado === 'PENDIENTE' ? 'selected' : ''}>${stateLabel.PENDIENTE}</option>
         <option value="EN_PROGRESO" ${t.estado === 'EN_PROGRESO' ? 'selected' : ''}>${stateLabel.EN_PROGRESO}</option>

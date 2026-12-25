@@ -27,6 +27,7 @@ const action=(id,label)=>`<button data-panel="${id}">${label}</button>`;
 function panel(title,body) {
   dialog.innerHTML=`<header><h2 id="panel-title">${html(title)}</h2><button aria-label="Cerrar" data-close>✕</button></header>${body}`;
   if (!dialog.open) dialog.showModal();
+  document.body.classList.add('workspace-open');
   dialog.scrollTop=0;
 }
 function filter(list) {
@@ -155,7 +156,7 @@ function calendarLink(t) {
 
 const panels={
   more() {
-    panel('Herramientas',`<div class="p-row">${action('timer','Pomodoro')+action('stats','Estadísticas y logros')+action('templates','Plantillas')+action('trash','Papelera')}</div>`);
+    panel('Herramientas',`<p class="mobile-only">En la lista, desliza una tarjeta a la derecha para completarla o a la izquierda para eliminarla con confirmación.</p><div class="p-row">${action('timer','Pomodoro')+action('stats','Estadísticas y logros')+action('templates','Plantillas')+action('trash','Papelera')}</div>`);
   },
   templates() {
     panel('Plantillas personales',read().templates.map((t,i)=>`<div class="entry p-row">${html(t.titulo)}<button data-use="${i}">Usar</button><button data-remove="${i}">Quitar</button></div>`).join('') || '<p>Abre Organizar en una tarea y pulsa Guardar plantilla.</p>');
@@ -186,9 +187,15 @@ const panels={
     };
   },
   board() {
-    panel('Tablero',`<div class="board">${Object.entries(states).map(([state,label])=>`<section class="lane" data-state="${state}"><h3>${label}</h3>
+    const previousLane = dialog.querySelector('.board')?.scrollLeft || 0;
+    panel('Tablero',`<div class="board">${Object.entries(states).map(([state,label])=>`<section tabindex="0" class="lane" data-state="${state}"><h3>${label}</h3>
       ${filter(tasks()).filter(t=>t.estado===state).map(t=>`<div class="entry" draggable="true" data-id="${t.id}">${link(t)}
       <select aria-label="Cambiar estado">${Object.entries(states).map(([k,v])=>option(k,v,k===state)).join('')}</select></div>`).join('')}</section>`).join('')}</div>`);
+    const board = dialog.querySelector('.board');
+    if (matchMedia('(pointer:coarse)').matches) {
+      board.querySelectorAll('[draggable]').forEach(card=>card.draggable=false);
+    }
+    board.scrollLeft = previousLane;
     const move=async(id,state)=>{
       if(!item(id) || item(id).estado===state) return;
       await cambiarEstado(id,state,{});
@@ -274,7 +281,7 @@ function stats() {
     <small>Actividad registrada en este dispositivo desde la actualización.</small>`);
 }
 function timer() {
-  panel('Pomodoro',`<div class="clock" id="clock">25:00</div><div class="p-row"><button data-min="25">Iniciar 25 min</button><button data-min="5">Descansar 5 min</button><button data-min="0">Cancelar</button></div><p>El contador sigue al cerrar este panel.</p>`);
+  panel('Pomodoro',`<button data-close>Minimizar</button><div class="clock" id="clock">25:00</div><div class="p-row"><button data-min="25">Iniciar 25 min</button><button data-min="5">Descansar 5 min</button><button data-min="0">Cancelar</button></div><p>El contador sigue al cerrar este panel.</p>`);
   tick();
 }
 function tick() {
@@ -288,7 +295,10 @@ function tick() {
     }
   }
   const seconds=clock?Math.max(0,Math.ceil((clock.end-Date.now())/1000)):1500;
-  if($('clock')) $('clock').textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+  const value=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+  if($('clock')) $('clock').textContent=value;
+  $('mini-clock').hidden=!clock || !seconds;
+  if(clock) $('mini-clock').textContent=(clock.minutes===25?'Foco':'Pausa')+' · '+value;
   if(clock && !seconds) {
     save(d=>{
       if(clock.minutes===25) d.focus[today()]=(d.focus[today()]||0)+25;
@@ -329,6 +339,7 @@ $('find-task').oninput=renderTareas;
 $('sort-task').onchange=renderTareas;
 function reset() {
   dialog.close();
+  $('mini-clock').hidden=true;
   dialog.replaceChildren();
   $('find-task').value='';
   $('sort-task').value='default';

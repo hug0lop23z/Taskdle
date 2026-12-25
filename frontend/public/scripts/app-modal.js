@@ -109,7 +109,7 @@
     }
 
     function startModalSheetDrag(event) {
-      if (!window.matchMedia('(max-width: 480px)').matches) return;
+      if (!window.matchMedia('(max-width: 768px)').matches) return;
       event.preventDefault();
 
       const modal = document.querySelector('#modal-overlay .modal');

@@ -93,7 +93,7 @@
     });
     document.addEventListener('toggle', event => {
       const details = event.target;
-      if (details.matches('.task-details') && window.matchMedia('(max-width: 640px)').matches) {
+      if (details.matches('.task-details') && window.matchMedia('(max-width: 768px)').matches) {
         const taskId = Number(details.dataset.taskId);
         if (details.open) expandedTaskDetails.add(taskId);
         else expandedTaskDetails.delete(taskId);
@@ -182,6 +182,9 @@
       taskCursor = '';
       taskMutationVersion++;
       window.planner?.reset();
+      calendarModeChosen=false;
+      document.getElementById('search-toggle').setAttribute('aria-expanded','false');
+      document.getElementById('search-fields').classList.remove('expanded');
       currentUser = null;
       allTasks = [];
       exitSelectMode();

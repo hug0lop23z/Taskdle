@@ -39,7 +39,7 @@
 
     let lastCompactMode = null;
     function syncResponsiveDisclosures() {
-      const compactMode = window.matchMedia('(max-width: 640px)').matches;
+      const compactMode = window.matchMedia('(max-width: 768px)').matches;
       if (compactMode === lastCompactMode) return;
       lastCompactMode = compactMode;
 

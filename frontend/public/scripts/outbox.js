@@ -5,7 +5,8 @@ const ownerKey = () => JSON.stringify([API_BASE,currentUser]);
 const authHeaders = () => ({Authorization:'Bearer ' + localStorage.getItem('session:' + ownerKey())});
 
 function openOutbox() {
-  return database ||= new Promise((resolve,reject) => {
+  if (database) return database;
+  return database = new Promise((resolve,reject) => {
     const req = indexedDB.open('taskdle-sync',1);
     req.onupgradeneeded = () => req.result.createObjectStore('changes');
     req.onsuccess = () => resolve(req.result);
