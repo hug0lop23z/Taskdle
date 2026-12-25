@@ -15,7 +15,9 @@
         : entry.task.fechaLimite);
     }
 
-    function setCalendarMode(mode) {
+    let calendarModeChosen = false;
+    function setCalendarMode(mode, chosen = true) {
+      calendarModeChosen = chosen;
       calendarMode = mode;
       document.querySelectorAll('.cal-view-btn').forEach(button => {
         const selected = button.dataset.calendarMode === mode;
@@ -84,10 +86,14 @@
     }
 
     function renderCalendar() {
+      document.getElementById('jump-date').value = deadlineDateKey(calendarDate);
+      document.getElementById('jump-hour').hidden = calendarMode !== 'day';
       const calYear = calendarDate.getFullYear();
       const calMonth = calendarDate.getMonth();
       const grid = document.getElementById('cal-grid');
       const weekdays = document.getElementById('cal-weekdays');
+      const savedScroll = grid.scrollTop;
+      if (calendarMode !== 'day') delete grid.dataset.date;
       grid.innerHTML = '';
       grid.className = `cal-grid cal-grid-${calendarMode}`;
       weekdays.hidden = calendarMode !== 'month';
@@ -134,6 +140,12 @@
           weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
         });
         appendCalendarDayTimeline(grid, calendarDate, taskMap);
+        if (grid.dataset.date !== deadlineDateKey(calendarDate)) {
+          grid.dataset.date = deadlineDateKey(calendarDate);
+          const first = taskMap[grid.dataset.date]?.[0];
+          const hour = grid.dataset.date === todayStr ? today.getHours() : first ? calendarEntryStart(first).getHours() : 8;
+          scrollDayTo(hour);
+        } else grid.scrollTop = savedScroll;
         return;
       }
 
@@ -182,14 +194,23 @@
       cell.dataset.date = dateStr;
       cell.setAttribute('role', 'button');
       cell.tabIndex = 0;
-      cell.setAttribute('aria-label', `Crear tarea para el ${date.toLocaleDateString('es-ES', {
+      const dateLabel = date.toLocaleDateString('es-ES', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-      })}`);
-      cell.addEventListener('click', () => openModalForDate(dateStr));
+      });
+      const mobileMonth = calendarMode === 'month' && matchMedia('(max-width: 768px)').matches;
+      cell.setAttribute('aria-label', mobileMonth
+        ? `Abrir ${dateLabel}, ${entries.length} eventos`
+        : `Crear tarea para el ${dateLabel}`);
+      const selectDate = () => {
+        if (!mobileMonth) return openModalForDate(dateStr);
+        calendarDate = new Date(date);
+        setCalendarMode('day');
+      };
+      cell.addEventListener('click', selectDate);
       cell.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
+        if (event.target === cell && (event.key === 'Enter' || event.key === ' ')) {
           event.preventDefault();
-          openModalForDate(dateStr);
+          selectDate();
         }
       });
       enableCalendarDrop(cell);
@@ -201,12 +222,22 @@
         : date.getDate();
       cell.appendChild(numEl);
 
+      if (mobileMonth) {
+        if (entries.length) {
+          const count = document.createElement('span');
+          count.className = 'day-count';
+          count.textContent = entries.length;
+          cell.appendChild(count);
+        }
+        grid.appendChild(cell);
+        return;
+      }
       const compactMonth = calendarMode === 'month';
       const compactWeek = calendarMode === 'week';
       const visibleEntryLimit = compactMonth
         ? 1
         : compactWeek
-          ? (window.matchMedia('(max-width: 640px)').matches ? 1 : 2)
+          ? (window.matchMedia('(max-width: 768px)').matches ? 1 : 2)
           : entries.length;
       const visibleEntries = entries.slice(0, visibleEntryLimit);
       visibleEntries.forEach(entry => {
@@ -569,7 +600,7 @@
 
       try {
         if (taskId < 0) {
-          const queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
+          await changeQueue(queue => {
           const queuedCreate = queue.find(item => item.id === -taskId && item.url === API_BASE + '/api/tareas');
           if (!queuedCreate) throw new Error('No se pudo encontrar la tarea pendiente de sincronización');
           const queuedBody = JSON.parse(queuedCreate.options.body);
@@ -580,7 +611,7 @@
             queuedBody.fechaLimite = task.fechaLimite;
           }
           queuedCreate.options.body = JSON.stringify(queuedBody);
-          localStorage.setItem('offlineQueue', JSON.stringify(queue));
+          });
           toast(hasPlannedBlock
             ? 'Bloque actualizado; se sincronizará al reconectar'
             : 'Fecha límite actualizada; se sincronizará al reconectar', 'success');
@@ -796,3 +827,10 @@
       popoverAnchor = null;
     }
 
+
+    function scrollDayTo(hour) {
+      if (!window.matchMedia('(max-width: 768px)').matches) return;
+      const grid = document.getElementById('cal-grid');
+      const row = grid.querySelector('.cal-hour-row');
+      if (row) grid.scrollTop = Math.max(0,hour-1) * row.getBoundingClientRect().height;
+    }

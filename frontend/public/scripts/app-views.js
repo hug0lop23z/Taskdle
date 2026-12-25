@@ -1,5 +1,6 @@
     // ── View Toggle ───────────────────────────────────────────────
     function showView(v) {
+      if (activeView !== v) window.scrollTo(0,0);
       activeView = v;
       const dashboard = document.getElementById('dashboard-page');
       dashboard.dataset.view = v;
@@ -24,7 +25,9 @@
         listView.style.display = 'none';
         calView.classList.add('visible');
         rulView.classList.remove('visible');
-        renderCalendar();
+        if (window.matchMedia('(max-width: 768px)').matches && !calendarModeChosen) {
+          setCalendarMode('day',false);
+        } else renderCalendar();
       } else {
         listView.style.display = 'none';
         calView.classList.remove('visible');
@@ -129,12 +132,12 @@
 
     function renderTareas() {
       const grid = document.getElementById('task-grid');
-      let tasks = allTasks;
+      let tasks = window.planner?.filter(allTasks) ?? allTasks;
       if (activeFilter === 'VENCIDA') tasks = tasks.filter(t => t.vencida);
       else if (activeFilter !== 'ALL') tasks = tasks.filter(t => t.estado === activeFilter);
 
       if (tasks.length === 0) {
-        const msg = activeFilter === 'ALL'
+        const msg = activeFilter === 'ALL' && !allTasks.length
           ? 'Aún no tienes tareas. ¡Crea una con el botón ＋!'
           : 'No hay tareas para este filtro.';
         renderedTaskSignatures.clear();
@@ -216,7 +219,7 @@
         
         let sList = t.subtareas.map((st, i) => `
           <label style="display:flex; align-items:center; gap:.5rem; font-size:.82rem; cursor:pointer;" onclick="event.stopPropagation()">
-            <input type="checkbox" ${st.completada ? 'checked' : ''} onchange="toggleSubtarea(${t.id}, ${st.id}, this.checked)" style="accent-color:var(--primary); width:14px; height:14px;">
+            <input type="checkbox" ${st.id == null ? 'disabled title="Sincroniza primero la tarea"' : ''} ${st.completada ? 'checked' : ''} onchange="toggleSubtarea(${t.id}, ${st.id}, this.checked)" style="accent-color:var(--primary); width:14px; height:14px;">
             <span style="${st.completada ? 'text-decoration:line-through;color:var(--muted);' : ''} flex:1; min-width:0; line-height:1.3; overflow-wrap:anywhere;">${escHtml(st.titulo)}</span>
           </label>
         `).join('');
@@ -243,7 +246,7 @@
       ].filter(Boolean).join('');
       const detallesTitulo = subtareasHtml ? 'Detalles' : 'Descripción';
       const detallesHtml = detallesContenido ? `
-        <details class="task-details" data-task-id="${t.id}" ${window.matchMedia('(max-width: 640px)').matches ? (expandedTaskDetails.has(Number(t.id)) ? 'open' : '') : 'open'}>
+        <details class="task-details" data-task-id="${t.id}" ${window.matchMedia('(max-width: 768px)').matches ? (expandedTaskDetails.has(Number(t.id)) ? 'open' : '') : 'open'}>
           <summary class="task-details-summary" onclick="this.parentElement.dataset.userToggled='true'">
             <span>${detallesTitulo}</span>
             ${subtareasResumen ? `<span class="task-details-count">${subtareasResumen}</span>` : ''}
@@ -265,10 +268,11 @@
       <div class="task-title ${titleClass}">${escHtml(t.titulo)}</div>
       <span class="badge ${prioBadge}">${t.prioridad}</span>
     </div>
+    ${window.planner?.button(t) || ''}
     ${detallesHtml}
     <div class="task-meta">${metaInfo}</div>
     <div class="task-footer">
-      <select class="state-select ${t.estado}" id="sel-${t.id}"
+      <select aria-label="Estado de la tarea" class="state-select ${t.estado}" id="sel-${t.id}"
         onchange="cambiarEstado(${t.id}, this.value, this)">
         <option value="PENDIENTE"   ${t.estado === 'PENDIENTE' ? 'selected' : ''}>${stateLabel.PENDIENTE}</option>
         <option value="EN_PROGRESO" ${t.estado === 'EN_PROGRESO' ? 'selected' : ''}>${stateLabel.EN_PROGRESO}</option>

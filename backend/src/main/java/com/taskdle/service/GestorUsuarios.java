@@ -195,11 +195,9 @@ public class GestorUsuarios {
 
     public List<Tarea> getTareas(String usuario) {
         if (Database.isAvailable()) {
-            try {
-                return tareaDao.listarPorUsuario(usuario);
-            } catch (Exception ignored) {}
+            return tareaDao.listarPorUsuario(usuario);
         }
-        return tareasMemoria.getOrDefault(usuario, Collections.emptyList());
+        return tareasMemoria.getOrDefault(usuario, Collections.emptyList()).stream().filter(t -> !papelera.containsKey(t.getId())).toList();
     }
 
     public int crearTarea(Tarea t, String usuario) {
@@ -211,7 +209,8 @@ public class GestorUsuarios {
         if (Database.isAvailable()) {
             try {
                 id = tareaDao.insertar(t, usuario);
-            } catch (Exception ignored) {}
+                if (id <= 0) return -1;
+            } catch (Exception unavailable) { return -1; }
         }
 
         if (id <= 0) {
@@ -548,6 +547,36 @@ public class GestorUsuarios {
             .toLocalDateTime().plus(desplazamiento).atZone(zonaHoraria).toInstant());
     }
 
+    private final Map<Integer,Tarea> papelera = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public Map<Integer,String> listarPapelera(String usuario) throws java.sql.SQLException {
+        Map<Integer,String> result = new java.util.LinkedHashMap<>();
+        if (Database.isAvailable()) {
+            try (var c = Database.getConnection();
+                 var q = c.prepareStatement("SELECT id,titulo FROM tareas WHERE dueno=? AND deleted_at IS NOT NULL ORDER BY deleted_at DESC")) {
+                q.setString(1, usuario);
+                try (var rs = q.executeQuery()) {
+                    while (rs.next()) result.put(rs.getInt(1), rs.getString(2));
+                }
+            }
+        } else papelera.forEach((id,t) -> {
+            if (usuario.equals(propietariosTareasMemoria.get(id))) result.put(id,t.getTitulo());
+        });
+        return result;
+    }
+
+    public boolean restaurar(int id, String usuario) throws java.sql.SQLException {
+        if (Database.isAvailable()) {
+            try (var c = Database.getConnection();
+                 var q = c.prepareStatement("UPDATE tareas SET deleted_at=NULL WHERE id=? AND dueno=? AND deleted_at IS NOT NULL")) {
+                q.setInt(1,id);
+                q.setString(2,usuario);
+                return q.executeUpdate()==1;
+            }
+        }
+        return usuario.equals(propietariosTareasMemoria.get(id)) && papelera.remove(id)!=null;
+    }
+
     public boolean eliminarTarea(int id, String usuario) {
         if (Database.isAvailable()) {
             try {
@@ -558,12 +587,17 @@ public class GestorUsuarios {
 
         List<Tarea> lista = tareasMemoria.get(usuario);
         if (lista != null) {
+            if (usuario.equals(propietariosTareasMemoria.get(id))) {
+                Tarea t = buscarTarea(id,usuario);
+                return t != null && papelera.putIfAbsent(id,t)==null;
+            }
             return lista.removeIf(t -> t.getId() == id);
         }
         return false;
     }
 
     public Tarea buscarTarea(int id, String usuario) {
+        if (papelera.containsKey(id)) return null;
         if (Database.isAvailable()) {
             try {
                 Tarea t = tareaDao.buscarPorId(id, usuario);
