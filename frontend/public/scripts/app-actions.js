@@ -36,7 +36,7 @@
           saveCache();
           renderUpcomingDays();
           renderTareas();
-          toast('Tarea eliminada', 'success');
+          if (!data.offline) toast('Tarea eliminada', 'success');
         }
       } catch (e) { toast('Error al eliminar', 'error'); }
     }
@@ -355,11 +355,13 @@
        btn.textContent = 'Borrando...';
        
        try {
-           let failed = 0;
+           let failed = 0, queued = 0;
         const ids = Array.from(selectedTaskIds);
            for (const id of ids) {
                const res = await apiFetch(API_BASE + `/api/tareas/${id}?usuario=${encodeURIComponent(currentUser)}`, { method: 'DELETE' });
-            if (!res.ok || !(await res.json()).ok) { failed++; continue; }
+            const result = res.ok ? await res.json() : null;
+            if (!result?.ok) { failed++; continue; }
+            if (result.offline) queued++;
                allTasks = allTasks.filter(t => t.id !== id);
            }
            saveCache();
@@ -367,6 +369,7 @@
            renderUpcomingDays();
            renderTareas();
            if (failed) toast(failed + ' tareas no se pudieron eliminar', 'error');
+        else if (queued) toast(queued + ' eliminaciones pendientes de sincronizar','warning');
         else toast('Tareas eliminadas', 'success');
        } catch(e) {
            toast('Error al borrar. Algunas tareas podrían no haberse eliminado.', 'error');

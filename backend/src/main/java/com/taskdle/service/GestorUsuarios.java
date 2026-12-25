@@ -195,9 +195,7 @@ public class GestorUsuarios {
 
     public List<Tarea> getTareas(String usuario) {
         if (Database.isAvailable()) {
-            try {
-                return tareaDao.listarPorUsuario(usuario);
-            } catch (Exception ignored) {}
+            return tareaDao.listarPorUsuario(usuario);
         }
         return tareasMemoria.getOrDefault(usuario, Collections.emptyList()).stream().filter(t -> !papelera.containsKey(t.getId())).toList();
     }
@@ -211,7 +209,8 @@ public class GestorUsuarios {
         if (Database.isAvailable()) {
             try {
                 id = tareaDao.insertar(t, usuario);
-            } catch (Exception ignored) {}
+                if (id <= 0) return -1;
+            } catch (Exception unavailable) { return -1; }
         }
 
         if (id <= 0) {

@@ -89,9 +89,13 @@ final class ActividadController {
         catch (SQLException e) { System.err.println("No se pudo guardar la actividad de " + id); }
     }
 
+    void record(HttpExchange ex,int id,String actor,String action) {
+        if (actor!=null && actor.equals(user(ex))) audit(id,actor,action);
+    }
+
     void afterWrite(HttpExchange ex) {
         String u = user(ex);
-        if (u==null || ex.getResponseCode()!=200 || !Set.of("PUT","DELETE","POST").contains(ex.getRequestMethod())) return;
+        if (u==null || ex.getResponseCode()!=200 || !Set.of("PUT","POST").contains(ex.getRequestMethod())) return;
         String[] parts = ex.getRequestURI().getPath().split("/");
         if (parts.length<4 || !parts[3].matches("[0-9]{1,9}")) return;
         int id = Integer.parseInt(parts[3]);

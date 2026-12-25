@@ -42,3 +42,23 @@ test('la cola retiene los cambios fallidos y no repite los confirmados',async()=
   await ctx.syncOfflineTasks();
   assert.deepEqual(queue,[{id:2,url:'b'}]);
 });
+
+test('buscador, orden y ruleta respetan las preferencias de la cuenta',async()=>{
+  const elements={'find-task':{value:'dam'},'sort-task':{value:'priority'},'spin-time':{value:30},'spin-mode':{value:'smart'},'spin-energy':{value:2}};
+  const tasks=[{...task,titulo:'Java',subtareas:[]},{...task,id:2,titulo:'Inglés',prioridad:'ALTA'}];
+  const ctx=vm.createContext({
+    document:{getElementById:id=>elements[id],addEventListener(){}},
+    window:{},navigator:{},location:{search:''},URLSearchParams,setInterval(){},
+    currentUser:null,allTasks:tasks,ownerKey:()=>'demo',escHtml:s=>s||'',
+    localStorage:{getItem:()=>JSON.stringify({meta:{1:{tag:'DAM'},2:{depends:1}}})},
+    renderTareas(){},...await import('../public/scripts/planning.mjs')
+  });
+  vm.runInContext(script('planner').replace(/^import .*$/m,''),ctx);
+  const planner=ctx.window.planner;
+  assert.equal(planner.filter(tasks).length,1);
+  elements['find-task'].value='';
+  assert.equal(planner.filter(tasks)[0].id,2);
+  assert.ok(planner.spin().every(t=>t.id===1));
+  elements['spin-mode'].value='random';
+  assert.equal(planner.spin().length,2);
+});

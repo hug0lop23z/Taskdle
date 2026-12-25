@@ -39,7 +39,7 @@ public class TareaDao {
 
             cargarSubtareas(lista, c);
         } catch (SQLException e) {
-            System.err.println("[TareaDao] listarPorUsuario: " + e.getMessage());
+            throw new IllegalStateException("No se pudieron leer las tareas", e);
         }
         return lista;
     }
