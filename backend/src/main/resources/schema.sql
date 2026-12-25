@@ -94,3 +94,16 @@ CREATE TABLE IF NOT EXISTS push_reminder_deliveries (
     enviado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (subscription_id, tarea_id, tipo, programado_en)
 );
+
+ALTER TABLE tareas ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS tareas_papelera ON tareas(dueno, deleted_at) WHERE deleted_at IS NOT NULL;
+CREATE TABLE IF NOT EXISTS tarea_eventos (
+    id BIGSERIAL PRIMARY KEY,
+    tarea_id INTEGER NOT NULL REFERENCES tareas(id) ON DELETE CASCADE,
+    autor VARCHAR(50) NOT NULL REFERENCES usuarios(nombre) ON DELETE CASCADE,
+    tipo VARCHAR(30) NOT NULL,
+    contenido TEXT NOT NULL,
+    creado TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS tarea_eventos_orden ON tarea_eventos(tarea_id,id);
+ALTER TABLE tarea_eventos ENABLE ROW LEVEL SECURITY;

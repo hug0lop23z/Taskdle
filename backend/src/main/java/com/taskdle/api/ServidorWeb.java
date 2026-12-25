@@ -21,6 +21,8 @@ import java.util.regex.*;
 public class ServidorWeb {
 
     static GestorUsuarios gestor;
+    static ActividadController actividad;
+    static final TaskDelta delta = new TaskDelta();
     static PushNotificationService notificaciones;
     static final int PUERTO;
     static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -37,7 +39,12 @@ public class ServidorWeb {
         HttpServer server = HttpServer.create(new InetSocketAddress(PUERTO), 0);
         server.createContext("/api/login",     ServidorWeb::handleLogin);
         server.createContext("/api/registro",  ServidorWeb::handleRegistro);
-        server.createContext("/api/tareas",    ServidorWeb::handleTareas);
+        actividad = new ActividadController(gestor);
+        server.createContext("/api/actividad", actividad::handle);
+        server.createContext("/api/tareas", ex -> {
+            handleTareas(ex);
+            actividad.afterWrite(ex);
+        });
         server.createContext("/api/db-status", ServidorWeb::handleDbStatus);
         server.createContext("/api/grupos",    ServidorWeb::handleGrupos);
         server.createContext("/api/notificaciones", ServidorWeb::handleNotificaciones);
@@ -169,7 +176,7 @@ public class ServidorWeb {
 
         Usuario u = gestor.autenticar(usuario, password);
         if (u != null) {
-            respond(ex, 200, "application/json", "{\"ok\":true,\"usuario\":\"" + esc(usuario) + "\"}");
+            respond(ex, 200, "application/json", actividad.login(usuario));
         } else {
             respond(ex, 200, "application/json", "{\"ok\":false,\"mensaje\":\"Usuario o contraseña incorrectos\"}");
         }
@@ -188,7 +195,7 @@ public class ServidorWeb {
 
         int res = gestor.registrarUsuario(usuario, password);
         if (res == 0) {
-            respond(ex, 200, "application/json", "{\"ok\":true,\"usuario\":\"" + esc(usuario) + "\"}");
+            respond(ex, 200, "application/json", actividad.login(usuario));
         } else if (res == 1) {
             respond(ex, 200, "application/json", "{\"ok\":false,\"mensaje\":\"Completa los campos (mín. 3 caracteres para usuario y 4 para contraseña)\"}");
         } else if (res == 2) {
@@ -287,6 +294,13 @@ public class ServidorWeb {
 
             StringBuilder sb = new StringBuilder("[");
             List<Tarea> tareas = gestor.getTareas(nombre);
+            String cursor = queryParam(query,"cursor");
+            if (cursor != null) {
+                Map<Integer,String> rows = new LinkedHashMap<>();
+                for (Tarea t : tareas) rows.put(t.getId(),tareaJson(t,nombre));
+                respond(ex,200,"application/json",delta.diff(nombre,cursor,rows));
+                return;
+            }
             for (int i = 0; i < tareas.size(); i++) {
                 if (i > 0) sb.append(",");
                 sb.append(tareaJson(tareas.get(i), nombre));

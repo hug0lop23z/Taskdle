@@ -25,7 +25,7 @@ public class TareaDao {
                  "FROM tareas t " +
                  "LEFT JOIN tareas_compartidas tc ON t.id = tc.tarea_id " +
                  "LEFT JOIN tareas_recurrentes tr ON t.recurrencia_id = tr.id " +
-                 "WHERE t.dueno = ? OR tc.usuario = ? " +
+                 "WHERE t.deleted_at IS NULL AND (t.dueno = ? OR tc.usuario = ?) " +
                  "ORDER BY t.id")) {
                 ps.setString(1, usuario);
                 ps.setString(2, usuario);
@@ -83,7 +83,7 @@ public class TareaDao {
                  "FROM tareas t " +
                  "LEFT JOIN tareas_compartidas tc ON t.id = tc.tarea_id " +
                  "LEFT JOIN tareas_recurrentes tr ON t.recurrencia_id = tr.id " +
-                 "WHERE t.id = ? AND (t.dueno = ? OR tc.usuario = ?)")) {
+                 "WHERE t.deleted_at IS NULL AND t.id = ? AND (t.dueno = ? OR tc.usuario = ?)")) {
             ps.setInt(1, id);
             ps.setString(2, usuario);
             ps.setString(3, usuario);
@@ -181,7 +181,7 @@ public class TareaDao {
                 try (PreparedStatement ps = c.prepareStatement(
                         "SELECT tr.id, tr.dueno AS propietario_serie, tr.frecuencia, tr.fecha_base, tr.zona_horaria, t.indice_recurrencia " +
                         "FROM tareas t JOIN tareas_recurrentes tr ON t.recurrencia_id=tr.id " +
-                        "WHERE t.id=? AND (t.dueno=? OR EXISTS " +
+                        "WHERE t.deleted_at IS NULL AND t.id=? AND (t.dueno=? OR EXISTS " +
                         "(SELECT 1 FROM tareas_compartidas tc WHERE tc.tarea_id=t.id AND tc.usuario=?)) " +
                         "AND tr.activa=TRUE FOR UPDATE OF tr")) {
                     ps.setInt(1, tareaId);
@@ -240,7 +240,7 @@ public class TareaDao {
                 try (PreparedStatement ps = c.prepareStatement(
                         "SELECT tr.id, t.indice_recurrencia FROM tareas t " +
                         "JOIN tareas_recurrentes tr ON t.recurrencia_id=tr.id " +
-                        "WHERE t.id=? AND t.dueno=? AND tr.activa=TRUE FOR UPDATE OF tr")) {
+                        "WHERE t.deleted_at IS NULL AND t.id=? AND t.dueno=? AND tr.activa=TRUE FOR UPDATE OF tr")) {
                     ps.setInt(1, tareaId);
                     ps.setString(2, usuario);
                     try (ResultSet rs = ps.executeQuery()) {
@@ -259,7 +259,7 @@ public class TareaDao {
                     ps.executeUpdate();
                 }
                 try (PreparedStatement ps = c.prepareStatement(
-                        "DELETE FROM tareas WHERE recurrencia_id=? AND indice_recurrencia>? AND estado<>'COMPLETADA'")) {
+                        "DELETE FROM tareas WHERE deleted_at IS NULL AND recurrencia_id=? AND indice_recurrencia>? AND estado<>'COMPLETADA'")) {
                     ps.setInt(1, serieId);
                     ps.setInt(2, indiceActual);
                     ps.executeUpdate();
@@ -301,7 +301,7 @@ public class TareaDao {
     public boolean actualizarEstado(int id, String usuario, Estado nuevoEstado) {
         try (Connection c = Database.getConnection();
              PreparedStatement ps = c.prepareStatement(
-                 "UPDATE tareas SET estado=? WHERE id=? AND (dueno=? OR id IN (SELECT tarea_id FROM tareas_compartidas WHERE usuario=?))")) {
+                 "UPDATE tareas SET estado=? WHERE deleted_at IS NULL AND id=? AND (dueno=? OR id IN (SELECT tarea_id FROM tareas_compartidas WHERE usuario=?))")) {
             ps.setString(1, nuevoEstado.name());
             ps.setInt(2, id);
             ps.setString(3, usuario);
@@ -316,7 +316,7 @@ public class TareaDao {
     public boolean actualizarFechaLimite(int id, String usuario, Instant fechaLimite) {
         try (Connection c = Database.getConnection();
              PreparedStatement ps = c.prepareStatement(
-                 "UPDATE tareas SET fecha_limite=? WHERE id=? AND dueno=? AND tipo='FECHA'")) {
+                 "UPDATE tareas SET fecha_limite=? WHERE deleted_at IS NULL AND id=? AND dueno=? AND tipo='FECHA'")) {
             ps.setTimestamp(1, Timestamp.from(fechaLimite));
             ps.setInt(2, id);
             ps.setString(3, usuario);
@@ -330,7 +330,7 @@ public class TareaDao {
     public boolean actualizarPlanificacion(int id, String usuario, Instant inicio, Instant fin) {
         try (Connection c = Database.getConnection();
              PreparedStatement ps = c.prepareStatement(
-                 "UPDATE tareas SET inicio_planificado=?, fin_planificado=? WHERE id=? AND dueno=?")) {
+                 "UPDATE tareas SET inicio_planificado=?, fin_planificado=? WHERE deleted_at IS NULL AND id=? AND dueno=?")) {
             setTimestampOrNull(ps, 1, inicio);
             setTimestampOrNull(ps, 2, fin);
             ps.setInt(3, id);
@@ -353,7 +353,7 @@ public class TareaDao {
                 try (PreparedStatement ps = c.prepareStatement(
                         "SELECT t.tipo, t.fecha_limite, t.recurrencia_id, t.indice_recurrencia, tr.zona_horaria " +
                         "FROM tareas t LEFT JOIN tareas_recurrentes tr ON t.recurrencia_id=tr.id " +
-                        "WHERE t.id=? AND t.dueno=? FOR UPDATE OF t")) {
+                        "WHERE t.deleted_at IS NULL AND t.id=? AND t.dueno=? FOR UPDATE OF t")) {
                     ps.setInt(1, id);
                     ps.setString(2, usuario);
                     try (ResultSet rs = ps.executeQuery()) {
@@ -395,7 +395,7 @@ public class TareaDao {
                     finesProgramados.add(cambios.getFinProgramado());
                 } else {
                     try (PreparedStatement ps = c.prepareStatement(
-                            "SELECT id, fecha_limite, inicio_planificado, fin_planificado FROM tareas WHERE recurrencia_id=? AND indice_recurrencia>=? " +
+                            "SELECT id, fecha_limite, inicio_planificado, fin_planificado FROM tareas WHERE deleted_at IS NULL AND recurrencia_id=? AND indice_recurrencia>=? " +
                             "AND (id=? OR estado<>'COMPLETADA') ORDER BY indice_recurrencia FOR UPDATE")) {
                         ps.setInt(1, serieId);
                         ps.setInt(2, indice);
@@ -483,9 +483,9 @@ public class TareaDao {
                 ps.setString(2, usuario);
                 if (ps.executeUpdate() > 0) return true;
             }
-            // Si el usuario es el dueño, eliminar la tarea por completo
+            // Si el usuario es el dueño, mover la tarea a la papelera
             try (PreparedStatement ps = c.prepareStatement(
-                     "DELETE FROM tareas WHERE id=? AND dueno=?")) {
+                     "UPDATE tareas SET deleted_at=NOW() WHERE deleted_at IS NULL AND id=? AND dueno=?")) {
                 ps.setInt(1, id);
                 ps.setString(2, usuario);
                 return ps.executeUpdate() > 0;
@@ -609,7 +609,7 @@ public class TareaDao {
 
     private int contarOcurrenciasNoCompletadas(int serieId, Connection c) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
-                "SELECT COUNT(*) FROM tareas WHERE recurrencia_id=? AND estado<>'COMPLETADA'")) {
+                "SELECT COUNT(*) FROM tareas WHERE deleted_at IS NULL AND recurrencia_id=? AND estado<>'COMPLETADA'")) {
             ps.setInt(1, serieId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt(1) : 0;
@@ -642,7 +642,7 @@ public class TareaDao {
         try (Connection c = Database.getConnection();
              PreparedStatement ps = c.prepareStatement(
                  "UPDATE subtareas SET completada=? WHERE id=? AND tarea_id=? AND EXISTS (" +
-                 "SELECT 1 FROM tareas t WHERE t.id=? AND (t.dueno=? OR EXISTS (" +
+                 "SELECT 1 FROM tareas t WHERE t.deleted_at IS NULL AND t.id=? AND (t.dueno=? OR EXISTS (" +
                  "SELECT 1 FROM tareas_compartidas tc WHERE tc.tarea_id=t.id AND tc.usuario=?)))")) {
             ps.setBoolean(1, completada);
             ps.setInt(2, subtareaId);
